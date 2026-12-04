@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Sesh</title>
+<meta name="description" content="Tech Sesh, page two of SoCleanSocial: live tech feed, 3D print market, card vault, D-BOT and the founder's door.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a grand hotel lobby at night, confident and warm, never a gold-button casino.
+   IDEA: the lobby of a tower whose centre is an elongated glass fish-tank sphere with elevators running through it to the sky and below the floor.
+   PICTURE: that tank, drawn in SVG, with fish, a drifting astronaut diver, an LED ribbon and moving elevator cars.
+   COLOUR and TYPE: deep-sea ink ground, aqua glass, marble ivory, one coral accent. Unbounded for signage, Inter for reading.
+   LAYOUT: fixed header, live ticker and room bar; below them a sideways-swiping ring of rooms that turns as you swipe. */
+:root{color-scheme:dark;--bg:#061217;--panel:#0c2128;--panel2:#11303a;--line:rgba(150,225,218,.16);--ink:#eef6f3;--muted:#9db8b4;--aqua:#4fd8c8;--coral:#ff6f59;--ivory:#f3ead8;--r:14px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);height:100dvh}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.08;margin:0 0 .4em;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(24px,4vw,34px)}h3{font-size:17px;font-weight:500}
+a{color:var(--aqua)}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:600}
+.btn.go{background:var(--coral);border-color:var(--coral);color:#1b0b06}
+.btn.glass{background:rgba(79,216,200,.12);border-color:rgba(79,216,200,.4)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#081a20;font-size:16px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.sample{font-size:13px;color:var(--muted);margin:6px 0 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:16px;padding:10px max(3vw,14px);border-bottom:1px solid var(--line);background:#040d11}
+.brand{font-family:Unbounded,sans-serif;font-weight:700;font-size:18px;letter-spacing:.02em;white-space:nowrap;color:var(--ivory);text-decoration:none}
+.brand span{color:var(--aqua)}
+.site{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.site::-webkit-scrollbar{display:none}
+.site a{flex:none;padding:8px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap}
+.site a[aria-current]{color:var(--bg);background:var(--ivory);font-weight:600}
+@media(max-width:600px){.top{flex-wrap:wrap;gap:6px}.site{margin-left:0;width:100%}}
+</style>
+<header class="top">
+  <a class="brand" href="#lobby" aria-label="Tech Sesh lobby">TECH<span>SESH</span></a>
+  <nav class="site" id="siteNav" aria-label="SoCleanSocial pages"></nav>
+</header>
+
+<style>
+.tick{display:flex;align-items:center;gap:12px;background:#020a0d;border-bottom:1px solid var(--line);overflow:hidden;height:40px}
+.tick b{flex:none;padding:0 12px 0 max(3vw,14px);font-size:13px;color:var(--coral);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tick b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--coral);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.tick .lane{overflow:hidden;flex:1;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.tick ul{display:flex;gap:40px;list-style:none;margin:0;padding:0;width:max-content;animation:slide 70s linear infinite}
+.tick:hover ul,.tick:focus-within ul{animation-play-state:paused}
+.tick li{white-space:nowrap;font-size:14px}
+.tick li a{color:var(--ink);text-decoration:none}.tick li a:hover{color:var(--aqua)}
+.tick li small{color:var(--muted);margin-left:8px}
+@keyframes slide{to{transform:translateX(-50%)}}
+</style>
+<div class="tick" role="region" aria-label="Live tech headlines">
+  <b>Live tech feed</b>
+  <div class="lane"><ul id="tickList"></ul></div>
+</div>
+
+<style>
+.roombar{display:flex;align-items:center;gap:6px;padding:8px max(3vw,14px);border-bottom:1px solid var(--line);background:#071820}
+.roombar .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.roombar .tabs::-webkit-scrollbar{display:none}
+.roombar .tabs button{flex:none;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid transparent;background:none;color:var(--muted);cursor:pointer;font-size:14px;white-space:nowrap}
+.roombar .tabs button[aria-selected=true]{border-color:var(--aqua);color:var(--ink);background:rgba(79,216,200,.1)}
+.roombar .arw{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+</style>
+<div class="roombar">
+  <button class="arw" id="prevRoom" aria-label="Previous room">&#8592;</button>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Rooms"></div>
+  <button class="arw" id="nextRoom" aria-label="Next room">&#8594;</button>
+</div>
+
+<style>
+.ring{display:flex;min-height:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain}
+.ring::-webkit-scrollbar{display:none}
+.room{flex:0 0 100%;perspective:1400px;scroll-snap-align:start;scroll-snap-stop:always;height:100%;overflow-y:auto;overscroll-behavior-y:contain}
+.stage{padding:clamp(20px,3.5vw,48px) max(4vw,16px) 64px;max-width:1240px;margin:0 auto;transform-origin:50% 40%;will-change:transform}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="ring" id="ring">
+
+<!-- LOBBY -->
+<style>
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:'t p' 's p';gap:0 clamp(16px,3vw,40px);align-items:center}
+.lobby .intro{grid-area:t;align-self:end}.lobby .tank{grid-area:p}.lobby .screens{grid-area:s;align-self:start}
+.lobby h1{font-size:clamp(40px,7vw,76px);color:var(--ivory);margin-bottom:.15em}
+.lobby .lede{font-size:17px;color:var(--muted);max-width:34em}
+.lobby .ctas{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.tank{position:relative;aspect-ratio:4/5;max-height:72vh;width:100%;border-radius:22px;overflow:hidden;background:radial-gradient(120% 70% at 50% 100%,#123c44 0%,#071a20 55%,#030b0e 100%);border:1px solid var(--line)}
+.tank svg{position:absolute;inset:0;width:100%;height:100%}
+.fish{animation:swim 14s linear infinite;transform-box:fill-box;transform-origin:center}
+.fish.b{animation-duration:19s;animation-delay:-6s}.fish.c{animation-duration:11s;animation-delay:-3s}.fish.d{animation-duration:23s;animation-delay:-12s}
+@keyframes swim{from{transform:translateX(-90px)}to{transform:translateX(330px)}}
+.fish.rev{animation-name:swimr}@keyframes swimr{from{transform:translateX(330px) scaleX(-1)}to{transform:translateX(-90px) scaleX(-1)}}
+.diver{animation:drift 9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes drift{50%{transform:translate(14px,-16px) rotate(8deg)}}
+.carU{animation:lift 7s ease-in-out infinite alternate}.carD{animation:lift 9s ease-in-out infinite alternate-reverse}
+@keyframes lift{from{transform:translateY(-120px)}to{transform:translateY(560px)}}
+.bub{animation:rise 6s linear infinite}@keyframes rise{from{transform:translateY(0);opacity:.8}to{transform:translateY(-260px);opacity:0}}
+.led text{animation:led 16s linear infinite}@keyframes led{to{transform:translateX(-520px)}}
+.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.screen{background:#020a0d;border:1px solid rgba(79,216,200,.35);border-radius:12px;padding:12px;min-height:84px;box-shadow:inset 0 0 24px rgba(79,216,200,.08)}
+.screen small{display:block;color:var(--aqua);font-size:13px}
+.screen strong{display:block;font-size:15px;margin-top:4px}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 12px;margin-top:22px;scrollbar-width:thin}
+.story{flex:none;width:76px;text-align:center;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer;padding:0}
+.story i{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 6px;border-radius:50%;font-style:normal;font-family:Unbounded,sans-serif;font-size:18px;color:var(--ivory);background:var(--panel2);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--aqua)}
+.story.add i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--coral)}
+.welcome{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px;background:linear-gradient(90deg,rgba(255,111,89,.14),rgba(79,216,200,.08));border:1px solid var(--line);border-radius:var(--r);padding:16px}
+@media(max-width:760px){.lobby{grid-template-columns:minmax(0,1fr);grid-template-areas:'t' 'p' 's'}.tank{max-height:none;aspect-ratio:4/4.4}.screens{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="room" id="lobby" aria-label="Lobby"><div class="stage">
+  <div class="lobby">
+    <div class="intro">
+      <p class="muted small" style="margin:0 0 6px">SoCleanSocial &middot; page two</p>
+      <h1>Tech Sesh</h1>
+      <p class="lede">The tech floor of SoCleanSocial. Swipe sideways and the lobby turns: the feed, the 3D print market, your creator shelf, the card vault, D-BOT and the founder's door are each one swing away.</p>
+      <div class="ctas">
+        <button class="btn go" data-goto="feed">Start swiping &#8594;</button>
+        <button class="btn glass" data-goto="founder">Message Dillon</button>
+      </div>
+    </div>
+    <div class="screens" id="screens" aria-live="polite"></div>
+    <div class="tank" role="img" aria-label="A grand lobby with a giant elongated glass fish tank, elevators running up to the sky and down below the floor, and an astronaut diver drifting among the fish">
+      <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="water" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#3fd3c4"/><stop offset=".55" stop-color="#11707a"/><stop offset="1" stop-color="#06323b"/></radialGradient>
+          <linearGradient id="glassTube" x1="0" x2="1"><stop offset="0" stop-color="#bff5ee" stop-opacity=".05"/><stop offset=".5" stop-color="#bff5ee" stop-opacity=".22"/><stop offset="1" stop-color="#bff5ee" stop-opacity=".05"/></linearGradient>
+          <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ead8" stop-opacity=".22"/><stop offset="1" stop-color="#f3ead8" stop-opacity="0"/></linearGradient>
+          <clipPath id="inTank"><ellipse cx="200" cy="228" rx="118" ry="168"/></clipPath>
+          <clipPath id="ledClip"><rect x="70" y="236" width="260" height="22"/></clipPath>
+          <g id="f"><path d="M0 0c10-9 26-9 34 0-8 9-24 9-34 0z"/><path d="M33 0l11-8v16z"/><circle cx="8" cy="-1.5" r="1.6" fill="#061217"/></g>
+        </defs>
+        <!-- lobby columns and arches -->
+        <g fill="none" stroke="#f3ead8" stroke-opacity=".12" stroke-width="2">
+          <path d="M20 500V120q0-60 60-60M380 500V120q0-60-60-60"/><path d="M0 60h400" stroke-opacity=".08"/>
+        </g>
+        <!-- side elevator shafts: sky to below the floor -->
+        <rect x="40" y="0" width="34" height="500" fill="url(#glassTube)" stroke="#bff5ee" stroke-opacity=".25"/>
+        <rect x="326" y="0" width="34" height="500" fill="url(#glassTube)" stroke="#bff5ee" stroke-opacity=".25"/>
+        <g class="carU"><rect x="44" y="0" width="26" height="34" rx="4" fill="#f3ead8"/><rect x="48" y="6" width="18" height="12" rx="2" fill="#ff6f59"/></g>
+        <g class="carD"><rect x="330" y="0" width="26" height="34" rx="4" fill="#f3ead8"/><rect x="334" y="6" width="18" height="12" rx="2" fill="#4fd8c8"/></g>
+        <!-- floor and reflection -->
+        <rect x="0" y="410" width="400" height="90" fill="url(#floor)"/>
+        <ellipse cx="200" cy="418" rx="150" ry="16" fill="#000" opacity=".45"/>
+        <!-- the tank -->
+        <ellipse cx="200" cy="228" rx="118" ry="168" fill="url(#water)"/>
+        <g clip-path="url(#inTank)">
+          <rect x="188" y="40" width="24" height="380" fill="url(#glassTube)" stroke="#e8fffb" stroke-opacity=".35"/>
+          <g class="carU" style="animation-duration:11s"><rect x="191" y="0" width="18" height="26" rx="3" fill="#f3ead8" opacity=".9"/></g>
+          <g fill="#f3ead8" opacity=".85"><use href="#f" class="fish" x="90" y="120"/></g>
+          <g fill="#ff6f59"><use href="#f" class="fish b" x="90" y="190"/></g>
+          <g fill="#ffd2a8"><use href="#f" class="fish c rev" x="90" y="300"/></g>
+          <g fill="#9ff0e6"><use href="#f" class="fish d" x="90" y="345"/></g>
+          <g fill="#ff6f59" opacity=".8"><use href="#f" class="fish rev" x="90" y="150" style="animation-duration:17s"/></g>
+          <g transform="translate(238 126)"><g class="diver">
+            <rect x="-11" y="10" width="22" height="26" rx="8" fill="#eef6f3"/><rect x="-15" y="12" width="6" height="18" rx="3" fill="#cfd8d6"/>
+            <circle cx="0" cy="2" r="13" fill="#eef6f3"/><ellipse cx="2" cy="2" rx="8" ry="6" fill="#0b3440"/><ellipse cx="5" cy="0" rx="2.5" ry="1.6" fill="#bff5ee"/>
+            <rect x="-10" y="34" width="7" height="12" rx="3" fill="#eef6f3"/><rect x="3" y="34" width="7" height="12" rx="3" fill="#eef6f3"/>
+            <rect x="9" y="14" width="13" height="6" rx="3" fill="#eef6f3" transform="rotate(-30 9 14)"/>
+          </g></g>
+          <g fill="#e8fffb" opacity=".6"><circle class="bub" cx="150" cy="380" r="3"/><circle class="bub" cx="250" cy="390" r="2" style="animation-delay:-2s"/><circle class="bub" cx="205" cy="370" r="2.5" style="animation-delay:-4s"/></g>
+          <path d="M82 330c40 30 196 30 236 0v80H82z" fill="#06323b" opacity=".7"/>
+        </g>
+        <!-- glass rim and highlight -->
+        <ellipse cx="200" cy="228" rx="118" ry="168" fill="none" stroke="#e8fffb" stroke-opacity=".5" stroke-width="3"/>
+        <path d="M120 130q20-70 80-82" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/>
+        <!-- LED ribbon around the equator -->
+        <rect x="70" y="236" width="260" height="22" rx="4" fill="#020a0d" stroke="#4fd8c8" stroke-opacity=".6"/>
+        <g class="led" clip-path="url(#ledClip)"><text x="80" y="252" fill="#4fd8c8" font-family="Unbounded,sans-serif" font-size="12" letter-spacing="1">TECH SESH LIVE &#8226; 3D PRINT MARKET &#8226; CARD VAULT &#8226; D-BOT &#8226; TECH SESH LIVE &#8226; 3D PRINT MARKET &#8226; CARD VAULT &#8226; D-BOT</text></g>
+        <!-- base ring -->
+        <path d="M120 386h160l-14 24H134z" fill="#f3ead8" opacity=".85"/><rect x="128" y="408" width="144" height="8" rx="3" fill="#cfc5b0"/>
+      </svg>
+    </div>
+  </div>
+  <div class="stories" id="stories" aria-label="Stories"></div>
+  <div class="welcome">
+    <div><h3 style="margin:0">Welcome in, whoever you are.</h3><p class="muted small" style="margin:4px 0 0">Send Dillon a personal message with any question. He answers every one himself.</p></div>
+    <button class="btn go" data-goto="founder">Say hello</button>
+  </div>
+</div></section>
+
+<!-- FEED -->
+<style>
+.compose textarea{min-height:84px;resize:vertical}
+.compose .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.post{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.ava{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:Unbounded,sans-serif;font-size:14px;color:var(--bg)}
+.post .who{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.post .who b{font-weight:600}
+.post p{margin:6px 0 10px}
+.post img{max-width:100%;border-radius:12px;margin-bottom:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-size:14px}
+.acts button[aria-pressed=true]{border-color:var(--coral);color:var(--coral)}
+.follow{min-height:32px;padding:2px 12px;border-radius:999px;border:1px solid var(--aqua);background:none;color:var(--aqua);cursor:pointer;font-size:13px}
+.follow[aria-pressed=true]{background:var(--aqua);color:var(--bg)}
+</style>
+<section class="room" id="feed" aria-label="Feed"><div class="stage" style="max-width:760px">
+  <h2>The feed</h2>
+  <form class="card compose" id="composer">
+    <label for="postText" style="margin-top:0">Post to Tech Sesh</label>
+    <textarea id="postText" maxlength="600" placeholder="Show a print, a pull, a build, a win."></textarea>
+    <div class="row"><input type="file" id="postFile" accept="image/*" style="flex:1;min-width:200px"><button class="btn go" type="submit">Post</button></div>
+  </form>
+  <p class="sample">Sample posts below show the layout. They are replaced by real posts as people join.</p>
+  <div id="posts"></div>
+</div></section>
+
+<!-- PRINT MARKET -->
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ivory);color:var(--bg);border-color:var(--ivory)}
+.item{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.item .art{aspect-ratio:4/3;display:grid;place-items:center}
+.item .art svg{width:46%;height:46%}
+.item .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.item .price{font-family:Unbounded,sans-serif;font-size:16px;white-space:nowrap}
+.item .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:8px}
+.tag{font-size:13px;color:var(--muted)}
+.mtools{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.mtools input{max-width:320px}
+</style>
+<section class="room" id="market" aria-label="Print Market"><div class="stage">
+  <div class="mtools"><div style="flex:1;min-width:220px"><h2>3D print market</h2><p class="muted" style="margin:0">Every new printable, from cars and houses to toilet paper holders and animal helmets. Creators keep 97% of any sale over $1.</p></div>
+  <div style="flex:1;min-width:200px;max-width:320px"><label for="mSearch">Search prints</label><input id="mSearch" type="search" placeholder="Helmet, buggy, cabin..."></div></div>
+  <div class="chips" id="cats" role="group" aria-label="Categories"></div>
+  <p class="sample">Sample listings until creators upload. Free drops come from Dillon's own model library.</p>
+  <div class="grid3" id="items"></div>
+  <p class="muted" id="noItems" hidden>Nothing matches yet. Upload the first one from your creator shelf.</p>
+</div></section>
+
+<!-- CREATOR -->
+<style>
+.prof{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.prof .ava{width:72px;height:72px;font-size:22px;background:var(--aqua)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.stat{background:#081a20;border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-family:Unbounded,sans-serif;font-size:clamp(20px,4vw,28px)}
+.stat span{font-size:13px;color:var(--muted)}
+.bff{list-style:none;padding:0;margin:8px 0;counter-reset:b}
+.bff li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);counter-increment:b}
+.bff li::before{content:counter(b);font-family:Unbounded,sans-serif;color:var(--coral);width:18px}
+.bff li span{flex:1}
+.bff button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer}
+.feebox{background:#081a20;border-radius:12px;padding:12px;margin-top:12px;font-size:15px}
+.feebox div{display:flex;justify-content:space-between;gap:10px}.feebox div b{white-space:nowrap}
+.shelf{list-style:none;padding:0;margin:8px 0 0}
+.shelf li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+</style>
+<section class="room" id="creator" aria-label="Creator"><div class="stage">
+  <h2>Your creator page</h2>
+  <div class="grid2">
+    <div class="card">
+      <div class="prof"><div class="ava" id="meAva">Y</div><div style="flex:1;min-width:180px"><label for="meName" style="margin-top:0">Display name</label><input id="meName" maxlength="40" placeholder="Your name"></div></div>
+      <div class="stats"><div class="stat"><b id="stFollowers">0</b><span>Followers</span></div><div class="stat"><b id="stLikes">0</b><span>Likes</span></div><div class="stat"><b id="stShares">0</b><span>Shares</span></div></div>
+      <h3>Top 5 best friends</h3>
+      <ol class="bff" id="bffList"></ol>
+      <div style="display:flex;gap:8px"><select id="bffPick" aria-label="Pick a friend"></select><button class="btn" id="bffAdd" type="button">Add</button></div>
+      <p class="muted small" id="following"></p>
+    </div>
+    <form class="card" id="sellForm">
+      <h3>Creator block: upload and sell</h3>
+      <p class="muted small" style="margin:0">Drop your 3D file, set a price, and it lists in the market. Free is fine too.</p>
+      <label for="sFile">3D file (.stl, .3mf, .obj, .step)</label><input id="sFile" type="file" accept=".stl,.3mf,.obj,.step,.stp,.gcode" required>
+      <label for="sTitle">Title</label><input id="sTitle" maxlength="60" required placeholder="Wolf helmet, wearable">
+      <div class="grid2" style="gap:10px"><div><label for="sCat">Category</label><select id="sCat"></select></div><div><label for="sPrice">Price (USD)</label><input id="sPrice" type="number" min="0" step="0.01" value="5" inputmode="decimal"></div></div>
+      <div class="feebox" id="feeBox"></div>
+      <button class="btn go" type="submit" style="margin-top:12px;width:100%">List it</button>
+      <p class="muted small">In this preview the file stays on your device; on the live site it uploads to secure storage.</p>
+      <h3 style="margin-top:14px">Your shelf</h3><ul class="shelf" id="shelf"></ul>
+    </form>
+  </div>
+</div></section>
+
+<!-- CARD VAULT -->
+<style>
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.modes button{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--coral);color:#1b0b06;border-color:var(--coral);font-weight:600}
+.modes button:disabled{opacity:.45;cursor:not-allowed}
+.credits{font-family:Unbounded,sans-serif;font-size:clamp(34px,6vw,52px);color:var(--ivory);line-height:1}
+.scan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.preview{aspect-ratio:5/7;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;overflow:hidden;background:#081a20;color:var(--muted);font-size:14px;text-align:center;padding:10px}
+.preview img{width:100%;height:100%;object-fit:contain}
+.vault{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.vcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+.vcard img{width:100%;aspect-ratio:5/7;object-fit:cover;display:block;background:#081a20}
+.vcard div{padding:8px 10px}.vcard b{font-family:Unbounded,sans-serif;color:var(--aqua)}
+@media(max-width:600px){.scan{grid-template-columns:minmax(0,1fr)}.preview{max-width:240px}}
+</style>
+<section class="room" id="vault" aria-label="Card Vault"><div class="stage">
+  <h2>Live sports card vault</h2>
+  <div class="modes" role="group" aria-label="Game mode"><button aria-pressed="true">Football mode</button><button disabled>Basketball, soon</button><button disabled>Baseball, soon</button></div>
+  <div class="grid2">
+    <div class="card">
+      <p class="muted small" style="margin:0">Your free starter credits</p>
+      <div class="credits"><span id="credits">100</span> <span style="font-size:.4em;color:var(--muted)">credits</span></div>
+      <p class="muted small">Every account starts with 100 free credits. A D-BOT scan and pre-grade costs <span id="scanCost">5</span>.</p>
+      <div class="scan">
+        <div class="preview" id="cardPrev">Front of your card shows here</div>
+        <div>
+          <label for="cardFile" style="margin-top:0">Card photo (front, flat, good light)</label>
+          <input id="cardFile" type="file" accept="image/*">
+          <button class="btn go" id="scanBtn" type="button" style="width:100%;margin-top:12px" disabled>Scan and pre-grade</button>
+          <p class="muted small" id="scanMsg" aria-live="polite">D-BOT reads the card, then rates centering, corners, edges and surface. It is an estimate to help you decide what to send to a grading company, not an official grade.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card"><h3>Your vault</h3><p class="muted small" id="vaultEmpty">No cards yet. Scan your first one.</p><div class="vault" id="vaultGrid"></div></div>
+  </div>
+</div></section>
+
+<!-- D-BOT -->
+<style>
+.chat{display:flex;flex-direction:column;height:min(70vh,640px);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;font-size:15px}
+.msg.bot{background:#081a20;border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.me{background:var(--aqua);color:var(--bg);align-self:flex-end;border-bottom-right-radius:4px}
+.msg.pin{border-color:rgba(255,111,89,.5)}
+.chatin{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.quick{display:flex;gap:8px;overflow-x:auto;padding:0 10px 10px}
+.quick button{flex:none;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-size:13px;color:var(--muted)}
+.dhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:12px}
+.trial{font-size:14px;color:var(--muted)}.trial b{color:var(--coral)}
+</style>
+<section class="room" id="dbot" aria-label="D-BOT"><div class="stage" style="max-width:820px">
+  <div class="dhead"><div><h2 style="margin:0">D-BOT</h2><p class="muted" style="margin:4px 0 0">A real AI helper for prints, cards, the site and living with AI.</p></div><p class="trial">Free trial: <b id="left">10</b> messages left today</p></div>
+  <div class="chat">
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="quick" id="quick"></div>
+    <form class="chatin" id="chatForm"><input id="chatIn" maxlength="1500" placeholder="Ask D-BOT anything" aria-label="Message D-BOT" autocomplete="off"><button class="btn go" type="submit">Send</button></form>
+  </div>
+  <p class="muted small">The free trial covers what it costs us to run D-BOT for you. Members get more messages each day.</p>
+</div></section>
+
+<!-- FOUNDER -->
+<style>
+.fhero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:18px}
+.fhero .ava{width:84px;height:84px;font-size:24px;background:var(--ivory)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.vid{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#11303a,#04141a);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;padding:12px;user-select:none;-webkit-user-select:none}
+.vid::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 18px,rgba(255,255,255,.025) 18px 36px)}
+.vid .lock{position:absolute;top:10px;right:10px;font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(2,10,13,.8);color:var(--coral)}
+.vid b{position:relative;font-size:15px}.vid .vb{position:relative;display:flex;gap:6px;margin-top:8px}
+.vid .vb button{min-height:36px;padding:4px 12px;border-radius:999px;border:0;cursor:pointer;font-size:13px;font-weight:600}
+.offer{display:flex;flex-direction:column;gap:6px}
+.offer .big{font-family:Unbounded,sans-serif;font-size:clamp(26px,4vw,36px);color:var(--ivory);white-space:nowrap}
+</style>
+<section class="room" id="founder" aria-label="Founder"><div class="stage">
+  <div class="fhero"><div class="ava">DA</div><div style="flex:1;min-width:220px"><p class="muted small" style="margin:0">Creator and founder</p><h2 style="margin:2px 0">Dillon Jaager Alfinito, The Architect</h2><div class="links" id="fLinks"></div></div></div>
+  <h3>Members-only videos</h3>
+  <p class="muted small">These stream only to members, with no download button. Tap one to go straight to Skool or checkout.</p>
+  <div class="vids" id="vids"></div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card offer"><h3 style="margin:0">1-on-1 AI architect sit-down</h3><span class="big">30 min</span>
+      <p class="muted" style="margin:0">A private session with Dillon. Learn how chatbots are built to keep you pleased, where they cave, flatter or contradict themselves, and how to stay in charge of them. Bring your own projects and prompts.</p>
+      <button class="btn go" data-link="coachingUrl" style="margin-top:8px">Book a sit-down</button></div>
+    <div class="card offer"><h3 style="margin:0">DJ AI Skool class</h3><span class="big" id="classPrice">$65</span>
+      <p class="muted" style="margin:0"><span id="classMins">15</span>-minute hustler classes: low-budget startups and AI tools, voiced by Dillon. Separate subscription from Tech Sesh.</p>
+      <button class="btn glass" data-link="skoolUrl" style="margin-top:8px">Go to DJ AI Skool</button></div>
+  </div>
+  <form class="card" id="contactForm" style="margin-top:18px">
+    <h3>Send Dillon a personal message</h3>
+    <p class="muted small" style="margin:0">Questions, ideas, a hello. He reads and answers every message himself.</p>
+    <div class="grid2" style="gap:10px"><div><label for="cName">Your name</label><input id="cName" maxlength="60" required autocomplete="name"></div><div><label for="cEmail">Email for the reply</label><input id="cEmail" type="email" maxlength="120" required autocomplete="email"></div></div>
+    <label for="cMsg">Message</label><textarea id="cMsg" maxlength="2000" required style="min-height:110px"></textarea>
+    <button class="btn go" type="submit" style="margin-top:12px">Send to Dillon</button>
+    <p class="muted small" id="cStatus" aria-live="polite"></p>
+  </form>
+</div></section>
+
+<!-- PLANS -->
+<style>
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:12px}
+.plan{display:flex;flex-direction:column;gap:8px}
+.plan .big{font-family:Unbounded,sans-serif;font-size:30px;color:var(--ivory);white-space:nowrap}
+.plan ul{margin:0;padding-left:18px;color:var(--muted);font-size:15px}
+.plan .btn{margin-top:auto}
+.plan.hl{border-color:var(--aqua);box-shadow:0 0 0 1px var(--aqua)}
+.access{margin-top:16px;border-left:3px solid var(--coral);padding:10px 14px;background:var(--panel)}
+</style>
+<section class="room" id="plans" aria-label="Plans"><div class="stage">
+  <h2>Plans</h2>
+  <p class="muted" style="margin:0">Two separate memberships: one for the Tech Sesh site, one for DJ AI Skool.</p>
+  <div class="plans" id="planGrid"></div>
+  <p class="access">Every feature is free for people with disabilities. Send Dillon a message from the Founder room to sign up.</p>
+</div></section>
+
+</main>
+
+<style>
+.toast{visibility:hidden;position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(200%);background:var(--ivory);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .25s;z-index:20;max-width:92vw;text-align:center}
+.toast.on{visibility:visible;transform:translateX(-50%) translateY(0)}
+.sheet{position:fixed;inset:0;background:rgba(2,8,10,.72);display:none;place-items:end center;z-index:15;padding:12px}
+.sheet.on{display:grid}
+.sheet .card{width:min(460px,100%);margin-bottom:max(12px,env(safe-area-inset-bottom))}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="card" id="sheetBody"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- settings: edit these ---------- */
+const CONFIG={
+  api:'/api',
+  siteUrl:'https://socleansocial.com',
+  skoolUrl:'',        // your DJ AI Skool link
+  checkoutUrl:'',     // Stripe payment link for the Tech Sesh membership
+  coachingUrl:'',     // booking or payment link for the 30-minute sit-down
+  classPrice:65, classMinutes:15,
+  sitePrice:5.99,
+  feeRate:0.03, feeOver:1,
+  freeMessages:10, startCredits:100, scanCost:5
+};
+const SITE=[['Foundation','/'],['Millionaire Market','/millionaire-market'],['SoFacts Hub','/sofacts'],['ChillSociety','/chillsociety'],['Tech Sesh',null]];
+const HEADLINES=[ // Hackaday, 3 Dec 2026. The live site pulls the newest from the Worker.
+ ['A Rocket Boiler With An Extra Heat Exchanger','https://hackaday.com/2026/12/03/a-rocket-boiler-with-an-extra-heat-exchanger/'],
+ ['Mainline Linux On A Mac Plus','https://hackaday.com/2026/12/03/mainline-linux-on-a-mac-plus/'],
+ ['Vintage VFDs Meet Vintage ICs In Modern Clock Build','https://hackaday.com/2026/12/03/vintage-vfds-meet-vintage-ics-in-modern-clock-build/'],
+ ['A Robot Dog For The Rest Of Us','https://hackaday.com/2026/12/03/a-robot-dog-for-the-rest-of-us/'],
+ ['Linux Fu: The Wayland Submission','https://hackaday.com/2026/12/03/linux-fu-the-wayland-submission/'],
+ ['Stabilizing Z-Pinch Nuclear Fusion With Sheared Flow','https://hackaday.com/2026/12/03/stabilizing-z-pinch-nuclear-fusion-with-sheared-flow/'],
+ ['Some Renaissance Men Were… Women','https://hackaday.com/2026/12/03/some-renaissance-men-were-women/']
+];
+const ROOMS=[['lobby','Lobby'],['feed','Feed'],['market','Print Market'],['creator','Creator'],['vault','Card Vault'],['dbot','D-BOT'],['founder','Founder'],['plans','Plans']];
+const CATS=['Cars','Houses','Household','Animal helmets','Tools','Toys'];
+const CATCOL={Cars:'#ff6f59',Houses:'#f3ead8',Household:'#4fd8c8','Animal helmets':'#ffb27a',Tools:'#9fc3ff',Toys:'#c9a8ff'};
+const GLYPH={
+ Cars:'<path d="M8 40l8-14h32l8 14v10H8z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><circle cx="20" cy="50" r="6"/><circle cx="44" cy="50" r="6"/>',
+ Houses:'<path d="M10 30L32 12l22 18v24H10z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><rect x="27" y="38" width="10" height="16"/>',
+ Household:'<rect x="14" y="14" width="36" height="36" rx="18" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="32" r="6"/>',
+ 'Animal helmets':'<path d="M12 50V28c0-10 8-18 20-18s20 8 20 18v22z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M14 22L10 6l12 8M50 22l4-16-12 8"/><rect x="20" y="30" width="24" height="8" rx="4"/>',
+ Tools:'<path d="M44 10a12 12 0 0 0-14 16L10 46l8 8 20-20a12 12 0 0 0 16-14l-8 8-8-8z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>',
+ Toys:'<path d="M32 8l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>'
+};
+const PEOPLE=[['Nova Prints','#4fd8c8'],['Garage Gabe','#ff6f59'],['Helmet Hana','#ffb27a'],['Rookie Ray','#9fc3ff'],['Tiny Homes Tomas','#f3ead8'],['Card Queen Kay','#c9a8ff'],['Layer Lines Lu','#7fe0a0']];
+const SAMPLE_POSTS=[
+ {id:'s1',who:'Garage Gabe',text:'Desert buggy chassis, printed in PETG over two nights. Fits a standard 1:10 motor mount. File is in the market.',likes:212,shares:31},
+ {id:'s2',who:'Card Queen Kay',text:'Pulled a rookie auto tonight. Running it through the vault for a pre-grade before I decide where to send it.',likes:148,shares:12},
+ {id:'s3',who:'Helmet Hana',text:'Wolf helmet v2: snap-fit ears, foam pads, prints in 4 parts on a 256 mm bed.',likes:301,shares:56},
+ {id:'s4',who:'Tiny Homes Tomas',text:'1:24 A-frame cabin with a removable roof so you can see the loft. Free this week.',likes:96,shares:9}
+];
+const SAMPLE_ITEMS=[
+ {id:'i1',t:'Desert buggy RC chassis',c:'Cars',p:12,by:'Garage Gabe'},
+ {id:'i2',t:'Low-rider body shell, 1:10',c:'Cars',p:8,by:'Garage Gabe'},
+ {id:'i3',t:'Tiny house kit, 1:24',c:'Houses',p:15,by:'Tiny Homes Tomas'},
+ {id:'i4',t:'A-frame cabin with loft',c:'Houses',p:0,by:'Tiny Homes Tomas'},
+ {id:'i5',t:'Hex toilet paper holder',c:'Household',p:3,by:'Layer Lines Lu'},
+ {id:'i6',t:'Cable clip set',c:'Household',p:.99,by:'Layer Lines Lu'},
+ {id:'i7',t:'Wolf helmet, wearable',c:'Animal helmets',p:24,by:'Helmet Hana'},
+ {id:'i8',t:'Shark helmet, wearable',c:'Animal helmets',p:22,by:'Helmet Hana'},
+ {id:'i9',t:'Fold-flat phone stand',c:'Tools',p:0,by:'Tech Sesh vault'},
+ {id:'i10',t:'Articulated dragon',c:'Toys',p:5,by:'Nova Prints'},
+ {id:'i11',t:'Wall hook trio',c:'Household',p:0,by:'Tech Sesh vault'},
+ {id:'i12',t:'Bench vise jaw pads',c:'Tools',p:4,by:'Nova Prints'}
+];
+const PIN=`D-BOT here. A quick word on living with AI.
+
+Write your own rules, the way every AI runs on rules someone wrote: what it does for you, what stays human, what you never hand over.
+
+AI does the reps, you make the calls. Keep passwords and bank details out of chats. Check its homework, because it leans toward telling you what you want to hear. Keep a human sign-off on big moves. Learn from it instead of leaning on it.
+
+Symbiosis means both sides bring something and neither owns the other. People keep the off switch and the final say. What can I help you with?`;
+const QUICK=['How do I start 3D printing?','How do I sell a print here?','What makes a card grade a 10?','How should I use AI every day?'];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n===0?'Free':'$'+Number(n).toFixed(2);
+const fee=p=>p>CONFIG.feeOver?Math.round(p*CONFIG.feeRate*100)/100:0;
+const initials=n=>String(n).split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()||'?';
+const colorOf=n=>(PEOPLE.find(p=>p[0]===n)||[0,'#4fd8c8'])[1];
+const store={get(k,d){try{const v=localStorage.getItem('ts_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ts_'+k,JSON.stringify(v))}catch(e){}}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800)}
+function openLink(key,label){const u=CONFIG[key];if(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}else toast((label||'This link')+' goes live once Dillon adds it')}
+async function api(path,body){const r=await fetch(CONFIG.api+path,{method:body?'POST':'GET',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});if(!r.ok){let m='Request failed';try{m=(await r.json()).error||m}catch(e){}const err=new Error(m);err.status=r.status;throw err}return r.json()}
+function sheet(html){$('#sheetBody').innerHTML=html;$('#sheet').classList.add('on');const f=$('#sheetBody button');if(f)f.focus()}
+function closeSheet(){$('#sheet').classList.remove('on')}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.dataset.close!==undefined)closeSheet()});
+
+/* ---------- state ---------- */
+const S={
+  me:store.get('me',''),
+  posts:store.get('posts',[]),
+  liked:store.get('liked',{}),
+  shared:store.get('shared',{}),
+  follows:store.get('follows',[]),
+  bff:store.get('bff',[]),
+  mine:store.get('mine',[]),
+  credits:store.get('credits',CONFIG.startCredits),
+  cards:store.get('cards',[]),
+  cat:'All',q:''
+};
+const save=k=>store.set(k,S[k]);
+
+/* ---------- header, ticker, rooms ---------- */
+$('#siteNav').innerHTML=SITE.map(([n,p])=>p===null?`<a href="#lobby" aria-current="page">${n}</a>`:`<a href="${CONFIG.siteUrl}${p}">${n}</a>`).join('');
+function renderTicker(list){const li=list.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><small>Hackaday</small></li>`).join('');$('#tickList').innerHTML=li+li.replace(/<li>/g,'<li aria-hidden="true">').replace(/<a /g,'<a tabindex="-1" ')}
+renderTicker(HEADLINES);
+api('/feed').then(d=>{if(d&&Array.isArray(d.items)&&d.items.length)renderTicker(d.items.slice(0,7).map(i=>[String(i.title),String(i.link)]))}).catch(()=>{});
+
+const ring=$('#ring');
+$('#tabs').innerHTML=ROOMS.map(([id,l],i)=>`<button role="tab" id="tab-${id}" aria-controls="${id}" aria-selected="${i===0}" data-goto="${id}">${l}</button>`).join('');
+let cur=0;
+function go(id,smooth=true){const el=document.getElementById(id);if(!el)return;ring.scrollTo({left:el.offsetLeft,behavior:smooth?'smooth':'auto'})}
+let shown=-1;
+function setCur(i){if(i===shown)return;shown=cur=i;document.querySelectorAll('#tabs button').forEach((b,j)=>b.setAttribute('aria-selected',j===i));const tb=$('#tab-'+ROOMS[i][0]);tb.scrollIntoView({block:'nearest',inline:'center'});if(location.hash!=='#'+ROOMS[i][0])history.replaceState(null,'','#'+ROOMS[i][0])}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stages=[...document.querySelectorAll('.room .stage')];
+let raf=0;
+function turn(){raf=0;const w=ring.clientWidth||1,x=ring.scrollLeft;const i=Math.round(x/w);if(i>=0&&i<ROOMS.length)setCur(i);if(reduce)return;stages.forEach((s,j)=>{const o=Math.max(-1,Math.min(1,j-x/w));s.style.transform=o?`rotateY(${o*-28}deg) scale(${1-Math.abs(o)*.08})`:'';s.style.opacity=1-Math.abs(o)*.35})}
+ring.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(turn)},{passive:true});
+addEventListener('resize',()=>go(ROOMS[cur][0],false));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){e.preventDefault();go(g.dataset.goto)}const l=e.target.closest('[data-link]');if(l){e.preventDefault();openLink(l.dataset.link,l.textContent.trim())}});
+$('#prevRoom').onclick=()=>go(ROOMS[(cur-1+ROOMS.length)%ROOMS.length][0]);
+$('#nextRoom').onclick=()=>go(ROOMS[(cur+1)%ROOMS.length][0]);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')$('#nextRoom').click();if(e.key==='ArrowLeft')$('#prevRoom').click();if(e.key==='Escape')closeSheet()});
+function fromHash(){const id=location.hash.slice(1);if(ROOMS.some(r=>r[0]===id))go(id,false)}
+addEventListener('hashchange',fromHash);
+
+/* ---------- people, stories, lobby screens ---------- */
+function allPosts(){return [...S.posts,...SAMPLE_POSTS]}
+function allItems(){return [...S.mine,...SAMPLE_ITEMS]}
+function myName(){return S.me.trim()||'You'}
+function renderStories(){
+  const s=[`<label class="story add"><i>+</i>Your story<input type="file" accept="image/*,video/*" hidden id="storyFile"></label>`,
+   `<button class="story" data-goto="dbot"><i>D</i>D-BOT</button>`,`<button class="story" data-goto="founder"><i>DA</i>Founder</button>`,`<button class="story" data-goto="vault"><i>CV</i>Card Vault</button>`]
+   .concat(PEOPLE.map(([n,c])=>`<button class="story" data-goto="feed"><i style="background:${c};color:#061217">${initials(n)}</i>${esc(n.split(' ')[0])}</button>`));
+  $('#stories').innerHTML=s.join('');
+  $('#storyFile').onchange=e=>{if(e.target.files[0])toast('Story added. It shows for 24 hours on the live site.')};
+}
+function renderScreens(){
+  const items=allItems().filter(i=>i.p>0).sort((a,b)=>b.p-a.p);
+  const top=allPosts().slice().sort((a,b)=>likes(b)-likes(a))[0];
+  const cards=S.cards.filter(c=>c.grade).length;
+  $('#screens').innerHTML=[
+   ['Most liked post',top?`${top.who}: ${likes(top)} likes`:'Be the first to post'],
+   ['Top listing',items[0]?`${items[0].t}, ${money(items[0].p)}`:'List the first print'],
+   ['Card vault',cards?`${cards} card${cards>1?'s':''} pre-graded by you`:`${S.credits} free credits waiting`],
+   ['DJ AI Skool',`${CONFIG.classMinutes}-minute classes, $${CONFIG.classPrice}`]
+  ].map(([a,b])=>`<div class="screen"><small>${a}</small><strong>${esc(b)}</strong></div>`).join('');
+}
+
+/* ---------- feed ---------- */
+const likes=p=>p.likes+(S.liked[p.id]?1:0);
+const shares=p=>p.shares+(S.shared[p.id]?1:0);
+function renderPosts(){
+  $('#posts').innerHTML=allPosts().map(p=>{const f=S.follows.includes(p.who),mine=p.who===myName()||p.mine;return `<article class="post"><div class="ava" style="background:${colorOf(p.who)}">${initials(p.who)}</div><div>
+  <div class="who"><b>${esc(p.who)}</b>${mine?'<span class="tag">you</span>':`<button class="follow" data-follow="${esc(p.who)}" aria-pressed="${f}">${f?'Following':'Follow'}</button>`}</div>
+  <p>${esc(p.text)}</p>${p.img?`<img src="${esc(p.img)}" alt="Photo from ${esc(p.who)}">`:''}
+  <div class="acts"><button data-like="${p.id}" aria-pressed="${!!S.liked[p.id]}">&#9829; ${likes(p)}</button><button data-share="${p.id}">Share ${shares(p)}</button></div></div></article>`}).join('');
+}
+$('#posts').addEventListener('click',e=>{
+  const l=e.target.closest('[data-like]'),s=e.target.closest('[data-share]'),f=e.target.closest('[data-follow]');
+  if(l){const id=l.dataset.like;S.liked[id]=!S.liked[id];save('liked');renderPosts();renderStats();renderScreens()}
+  if(s){const id=s.dataset.share;const url=location.href.split('#')[0]+'#feed';(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast('Link copied. Paste it anywhere.')).catch(()=>toast('Share link: '+url));if(!S.shared[id]){S.shared[id]=1;save('shared');renderPosts();renderStats()}}
+  if(f){const n=f.dataset.follow;S.follows=S.follows.includes(n)?S.follows.filter(x=>x!==n):[...S.follows,n];save('follows');renderPosts();renderStats()}
+});
+$('#composer').addEventListener('submit',e=>{e.preventDefault();const t=$('#postText').value.trim();const file=$('#postFile').files[0];if(!t&&!file)return toast('Write something or add a photo');
+  const p={id:'p'+Date.now(),who:myName(),text:t,likes:0,shares:0,mine:1};
+  const done=()=>{S.posts.unshift(p);try{save('posts')}catch(err){}renderPosts();renderStats();renderScreens();$('#composer').reset();toast('Posted')};
+  if(file&&file.size<1.5e6){const r=new FileReader();r.onload=()=>{p.img=r.result;done()};r.readAsDataURL(file)}else{if(file)toast('Photo over 1.5 MB: posted text only in this preview');done()}
+});
+
+/* ---------- market ---------- */
+function art(c){return `<div class="art" style="background:${CATCOL[c]}22;color:${CATCOL[c]}"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">${GLYPH[c]}</svg></div>`}
+function renderMarket(){
+  $('#cats').innerHTML=['All',...CATS].map(c=>`<button aria-pressed="${S.cat===c}" data-cat="${c}">${c}</button>`).join('');
+  const q=S.q.toLowerCase();
+  const list=allItems().filter(i=>(S.cat==='All'||i.c===S.cat)&&(!q||(i.t+' '+i.by+' '+i.c).toLowerCase().includes(q)));
+  $('#items').innerHTML=list.map(i=>`<article class="item">${art(i.c)}<div class="body"><b>${esc(i.t)}</b><span class="tag">${esc(i.c)} &middot; by ${esc(i.by)}</span>
+   <div class="foot"><span class="price">${money(i.p)}</span><button class="btn ${i.p?'go':'glass'}" data-buy="${i.id}">${i.p?'Buy':'Get free'}</button></div></div></article>`).join('');
+  $('#noItems').hidden=list.length>0;
+}
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){S.cat=b.dataset.cat;renderMarket()}});
+$('#mSearch').addEventListener('input',e=>{S.q=e.target.value;renderMarket()});
+$('#items').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const i=allItems().find(x=>x.id===b.dataset.buy);if(!i)return;const f=fee(i.p);
+  sheet(`<h3 id="sheetTitle">${esc(i.t)}</h3><p class="muted small">by ${esc(i.by)}</p><div class="feebox"><div><span>You pay</span><b>${money(i.p)}</b></div><div><span>Tech Sesh service fee (3% of sales over $1, paid from the creator's share)</span><b>$${f.toFixed(2)}</b></div><div><span>Creator receives</span><b>$${(i.p-f).toFixed(2)}</b></div></div>
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn go" id="checkout" style="flex:1">${i.p?'Checkout':'Download free'}</button><button class="btn" data-close>Close</button></div>`);
+  $('#checkout').onclick=()=>{closeSheet();toast(i.p?'Checkout opens when payments are live':'Downloads open when the site is live')};
+});
+
+/* ---------- creator ---------- */
+function renderStats(){
+  const mine=allPosts().filter(p=>p.mine||p.who===myName());
+  $('#stFollowers').textContent=store.get('followers',0);
+  $('#stLikes').textContent=mine.reduce((a,p)=>a+likes(p),0);
+  $('#stShares').textContent=mine.reduce((a,p)=>a+shares(p),0);
+  $('#meAva').textContent=initials(myName());
+  $('#following').textContent=S.follows.length?`Following ${S.follows.length}: ${S.follows.join(', ')}`:'Follow people from the feed to see them here.';
+}
+function renderBff(){
+  $('#bffList').innerHTML=S.bff.length?S.bff.map((n,i)=>`<li><span>${esc(n)}</span><button data-up="${i}" aria-label="Move ${esc(n)} up">&#8593;</button><button data-rm="${i}" aria-label="Remove ${esc(n)}">&#215;</button></li>`).join(''):'<li style="counter-increment:none"><span class="muted small">Pick up to five people.</span></li>';
+  const left=PEOPLE.map(p=>p[0]).filter(n=>!S.bff.includes(n));
+  $('#bffPick').innerHTML=left.map(n=>`<option>${esc(n)}</option>`).join('');
+  $('#bffAdd').disabled=S.bff.length>=5||!left.length;
+}
+$('#bffAdd').onclick=()=>{const n=$('#bffPick').value;if(n&&S.bff.length<5){S.bff.push(n);save('bff');renderBff()}};
+$('#bffList').addEventListener('click',e=>{const u=e.target.closest('[data-up]'),r=e.target.closest('[data-rm]');
+  if(u){const i=+u.dataset.up;if(i>0){[S.bff[i-1],S.bff[i]]=[S.bff[i],S.bff[i-1]];save('bff');renderBff()}}
+  if(r){S.bff.splice(+r.dataset.rm,1);save('bff');renderBff()}});
+$('#meName').value=S.me;
+$('#meName').addEventListener('input',e=>{S.me=e.target.value;save('me');renderStats()});
+$('#sCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+function renderFee(){const p=Math.max(0,+$('#sPrice').value||0),f=fee(p);$('#feeBox').innerHTML=`<div><span>Buyer pays</span><b>${money(p)}</b></div><div><span>Tech Sesh fee ${p>CONFIG.feeOver?'(3%)':'(none at $1 or less)'}</span><b>$${f.toFixed(2)}</b></div><div><span>You keep</span><b>$${(p-f).toFixed(2)}</b></div>`}
+$('#sPrice').addEventListener('input',renderFee);
+function renderShelf(){$('#shelf').innerHTML=S.mine.length?S.mine.map(i=>`<li><span>${esc(i.t)} <span class="tag">${esc(i.file||'')}</span></span><b>${money(i.p)}</b></li>`).join(''):'<li class="muted small">Nothing listed yet.</li>'}
+$('#sellForm').addEventListener('submit',e=>{e.preventDefault();const file=$('#sFile').files[0];const t=$('#sTitle').value.trim();if(!file||!t)return;
+  const p=Math.round(Math.max(0,+$('#sPrice').value||0)*100)/100;
+  S.mine.unshift({id:'m'+Date.now(),t,c:$('#sCat').value,p,by:myName(),file:file.name});save('mine');
+  renderShelf();renderMarket();renderScreens();$('#sellForm').reset();renderFee();toast('Listed in the print market')});
+
+/* ---------- card vault ---------- */
+let cardData='';
+// card photos are too big to keep on the device, so only names and grades are stored
+const cardsSave=()=>store.set('cards',S.cards.map(c=>({...c,img:''})));
+function renderVault(){
+  $('#credits').textContent=S.credits;$('#scanCost').textContent=CONFIG.scanCost;
+  $('#vaultEmpty').hidden=S.cards.length>0;
+  $('#vaultGrid').innerHTML=S.cards.map(c=>`<div class="vcard">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.name||'Card')}">`:'<img alt="">'}<div><b>${c.grade?esc(c.grade):'Not graded'}</b><br>${esc(c.name||'Unknown card')}${c.notes?`<br><span class="tag">${esc(c.notes)}</span>`:''}</div></div>`).join('');
+}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=1200,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.85))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+$('#cardFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{cardData=await shrink(f);$('#cardPrev').innerHTML=`<img src="${cardData}" alt="Your card">`;$('#scanBtn').disabled=false}catch(err){toast('Could not read that image')}});
+$('#scanBtn').addEventListener('click',async()=>{
+  if(S.credits<CONFIG.scanCost)return toast('Out of credits');
+  S.credits-=CONFIG.scanCost;save('credits');renderVault();$('#scanBtn').disabled=true;$('#scanMsg').textContent='D-BOT is reading your card...';
+  const thumb=cardData;
+  try{const r=await api('/grade',{image:cardData,sport:'football'});
+    S.cards.unshift({img:'',name:r.card||'',grade:r.estimate?`Pre-grade ${r.estimate}`:'',notes:r.summary||''});
+    $('#scanMsg').textContent=r.summary||'Done. Saved to your vault.';
+  }catch(err){
+    S.credits+=CONFIG.scanCost;save('credits');
+    S.cards.unshift({img:'',name:'Saved card',grade:'',notes:'Grading runs on the live site'});
+    $('#scanMsg').textContent=err.status===429?'Daily scan limit reached. Credits refunded.':'Grading runs on the live site, so your credits were refunded. The card is saved to your vault.';
+  }
+  S.cards[0].img=thumb;cardsSave();renderVault();renderScreens();$('#scanBtn').disabled=false;
+});
+
+/* ---------- D-BOT ---------- */
+const chat=[];
+let used=store.get('used',{d:today(),n:0});if(used.d!==today())used={d:today(),n:0};
+function leftMsgs(){return Math.max(0,CONFIG.freeMessages-used.n)}
+function addMsg(role,text,cls=''){const d=document.createElement('div');d.className='msg '+(role==='user'?'me':'bot')+' '+cls;d.textContent=text;$('#msgs').appendChild(d);$('#msgs').scrollTop=1e9;return d}
+addMsg('assistant',PIN,'pin');
+$('#quick').innerHTML=QUICK.map(q=>`<button type="button">${esc(q)}</button>`).join('');
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('#chatIn').value=b.textContent;$('#chatForm').requestSubmit()}});
+$('#left').textContent=leftMsgs();
+$('#chatForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('#chatIn').value.trim();if(!t)return;
+  if(!leftMsgs()){addMsg('assistant','That is today\'s free messages used up. Members get more each day, see Plans. You can also message Dillon directly from the Founder room.');return}
+  $('#chatIn').value='';addMsg('user',t);chat.push({role:'user',content:t});const wait=addMsg('assistant','...');
+  try{const r=await api('/dbot',{messages:chat.slice(-12)});wait.textContent=r.reply;chat.push({role:'assistant',content:r.reply});used.n=CONFIG.freeMessages-(typeof r.remaining==='number'?r.remaining:leftMsgs()-1)}
+  catch(err){chat.pop();if(err.status===429){used.n=CONFIG.freeMessages;wait.textContent='That is today\'s free messages used up. Members get more each day.'}else wait.textContent='I am offline in this preview. On the live site I answer for real. Meanwhile, the Founder room reaches Dillon directly.'}
+  store.set('used',used);$('#left').textContent=leftMsgs();
+});
+
+/* ---------- founder ---------- */
+$('#fLinks').innerHTML=[['SoCleanSocial','https://socleansocial.com'],['MEGO SHOW','https://megoshow.com']].map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')+'<a href="#" data-link="skoolUrl">DJ AI Skool</a>';
+const VIDS=['DJ AI Skool: the 15-minute startup farm','F1 sessions','AI architect breakdowns','Behind the Tech Sesh build'];
+$('#vids').innerHTML=VIDS.map(v=>`<div class="vid" oncontextmenu="return false"><span class="lock">Members only</span><b>${esc(v)}</b><div class="vb"><button data-link="skoolUrl" style="background:var(--ivory);color:#061217">Watch in Skool</button><button data-link="checkoutUrl" style="background:var(--coral);color:#1b0b06">Unlock</button></div></div>`).join('');
+$('#classPrice').textContent='$'+CONFIG.classPrice;$('#classMins').textContent=CONFIG.classMinutes;
+const draft=store.get('draft',{});['cName','cEmail','cMsg'].forEach(id=>{const el=$('#'+id);el.value=draft[id]||'';el.addEventListener('input',()=>{draft[id]=el.value;store.set('draft',draft)})});
+$('#contactForm').addEventListener('submit',async e=>{e.preventDefault();const st=$('#cStatus');st.textContent='Sending...';
+  try{await api('/contact',{name:$('#cName').value.trim(),email:$('#cEmail').value.trim(),message:$('#cMsg').value.trim()});st.textContent='Sent. Dillon will reply to your email personally.';$('#cMsg').value='';draft.cMsg='';store.set('draft',draft)}
+  catch(err){st.textContent=err.status===429?'Too many messages for now. Try again later.':'This form sends on the live site. Your message is saved here as a draft.'}});
+
+/* ---------- plans ---------- */
+$('#planGrid').innerHTML=[
+ {h:'Tech Sesh membership',big:'$'+CONFIG.sitePrice.toFixed(2)+'/mo',hl:1,l:['First month free','More D-BOT messages every day','Post, follow, sell and keep your card vault','Members-only founder videos'],b:['Join Tech Sesh','checkoutUrl','go']},
+ {h:'DJ AI Skool',big:'$'+CONFIG.classPrice+' class',l:[CONFIG.classMinutes+'-minute classes','Separate subscription, on Skool','Low-budget startup and AI how-tos'],b:['Go to Skool','skoolUrl','glass']},
+ {h:'1-on-1 sit-down',big:'30 min',l:['Private AI architect coaching with Dillon','How chatbots try to please you, and how to stay in charge','Price shown when you book'],b:['Book a time','coachingUrl','glass']},
+ {h:'Creators',big:'3% fee',l:['Free to list','3% service fee only on sales over $1','You keep 97%, and 100% of sales at $1 or less'],b:['Open your shelf',null,'']},
+ {h:'Free to try',big:'$0',l:[CONFIG.freeMessages+' D-BOT messages a day',CONFIG.startCredits+' card vault credits to start','Browse and download free prints'],b:['Talk to D-BOT',null,'']}
+].map(p=>`<div class="card plan${p.hl?' hl':''}"><h3 style="margin:0">${p.h}</h3><span class="big">${p.big}</span><ul>${p.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <button class="btn ${p.b[2]}" ${p.b[1]?`data-link="${p.b[1]}"`:`data-goto="${p.h==='Creators'?'creator':'dbot'}"`}>${p.b[0]}</button></div>`).join('');
+
+/* ---------- start ---------- */
+renderStories();renderPosts();renderMarket();renderStats();renderBff();renderFee();renderShelf();renderVault();renderScreens();
+requestAnimationFrame(()=>{fromHash();turn()});
+}
+</script>
+</body>
+</html>
