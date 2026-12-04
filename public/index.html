@@ -14,7 +14,7 @@
    PICTURE: that tank, drawn in SVG, with fish, a drifting astronaut diver, an LED ribbon and moving elevator cars.
    COLOUR and TYPE: deep-sea ink ground, aqua glass, marble ivory, one coral accent. Unbounded for signage, Inter for reading.
    LAYOUT: fixed header, live ticker and room bar; below them a sideways-swiping ring of rooms that turns as you swipe. */
-:root{color-scheme:dark;--bg:#061217;--panel:#0c2128;--panel2:#11303a;--line:rgba(150,225,218,.16);--ink:#eef6f3;--muted:#9db8b4;--aqua:#4fd8c8;--coral:#ff6f59;--ivory:#f3ead8;--r:14px}
+:root{color-scheme:dark;--bg:#061217;--panel:#0c2128;--panel2:#11303a;--line:rgba(150,225,218,.16);--ink:#eef6f3;--muted:#9db8b4;--aqua:#5bd4ef;--gold:#e9c46a;--coral:#ff6f59;--ivory:#f3ead8;--r:14px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);height:100dvh}
@@ -97,7 +97,10 @@ label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
 <!-- LOBBY -->
 <style>
 .lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:'t p' 's p';gap:0 clamp(16px,3vw,40px);align-items:center}
-.lobby .intro{grid-area:t;align-self:end}.lobby .tank{grid-area:p}.lobby .screens{grid-area:s;align-self:start}
+.lobby .intro{grid-area:t;align-self:end}.lobby .tank{grid-area:p}.lobbyside{grid-area:s;align-self:start}
+.ledwall{margin:18px 0 0;position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(91,212,239,.4);background:#020a0d;aspect-ratio:736/384}
+.ledwall video,.ledwall img{width:100%;height:100%;object-fit:cover;display:block}
+.ledwall figcaption{position:absolute;left:10px;bottom:8px;font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(2,10,13,.75)}
 .lobby h1{font-size:clamp(40px,7vw,76px);color:var(--ivory);margin-bottom:.15em}
 .lobby .lede{font-size:17px;color:var(--muted);max-width:34em}
 .lobby .ctas{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
@@ -135,7 +138,10 @@ label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
         <button class="btn glass" data-goto="founder">Message Dillon</button>
       </div>
     </div>
-    <div class="screens" id="screens" aria-live="polite"></div>
+    <div class="lobbyside">
+      <figure class="ledwall"><video src="img/lobby-loop.mp4" poster="img/lobby-loop.jpg" autoplay muted loop playsinline aria-label="Astronaut drifting through purple and green space"></video><figcaption>Lobby screen &middot; Tech Sesh</figcaption></figure>
+      <div class="screens" id="screens" aria-live="polite"></div>
+    </div>
     <div class="tank" role="img" aria-label="A grand lobby with a giant elongated glass fish tank, elevators running up to the sky and down below the floor, and an astronaut diver drifting among the fish">
       <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
@@ -222,7 +228,7 @@ label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
   <div id="posts"></div>
 </div></section>
 
-<!-- PRINT MARKET -->
+<!-- MILLIONAIRE MARKET -->
 <style>
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .chips button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px}
@@ -236,15 +242,135 @@ label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
 .tag{font-size:13px;color:var(--muted)}
 .mtools{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .mtools input{max-width:320px}
+.wallet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:center;margin:14px 0 4px;padding:12px;border-radius:var(--r);background:linear-gradient(90deg,rgba(233,196,106,.12),rgba(91,212,239,.08));border:1px solid var(--line)}
+.wallet div b{display:block;font-family:Unbounded,sans-serif;font-size:clamp(18px,3vw,24px);white-space:nowrap}
+.wallet div span{font-size:13px;color:var(--muted)}
+@media(max-width:600px){.wallet{grid-template-columns:repeat(3,minmax(0,1fr))}.wallet .btn{grid-column:1/-1}}
+.packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.packs button{min-height:64px;border-radius:12px;border:1px solid var(--line);background:#081a20;cursor:pointer;text-align:left;padding:10px 12px}
+.packs button b{display:block;font-family:Unbounded,sans-serif}
 </style>
-<section class="room" id="market" aria-label="Print Market"><div class="stage">
-  <div class="mtools"><div style="flex:1;min-width:220px"><h2>3D print market</h2><p class="muted" style="margin:0">Every new printable, from cars and houses to toilet paper holders and animal helmets. Creators keep 97% of any sale over $1.</p></div>
-  <div style="flex:1;min-width:200px;max-width:320px"><label for="mSearch">Search prints</label><input id="mSearch" type="search" placeholder="Helmet, buggy, cabin..."></div></div>
+<section class="room" id="market" aria-label="Millionaire Market"><div class="stage">
+  <div class="mtools"><div style="flex:1;min-width:220px"><h2>Millionaire Market</h2><p class="muted" style="margin:0">Every new 3D design, from cars and houses to toilet paper holders and animal helmets. Pay with Dbucks, promo points or a free-print voucher. Creators keep 97% of any sale over 1 Dbuck.</p></div>
+  <div style="flex:1;min-width:200px;max-width:320px"><label for="mSearch">Search designs</label><input id="mSearch" type="search" placeholder="Helmet, buggy, cabin..."></div></div>
+  <div class="wallet" id="wallet"></div>
+  <p class="muted small" style="margin:0 0 4px">1 Dbuck = $1 of store credit. Dbucks and promo points have no cash value and can't be withdrawn.</p>
   <div class="chips" id="cats" role="group" aria-label="Categories"></div>
   <p class="sample">Sample listings until creators upload. Free drops come from Dillon's own model library.</p>
   <div class="grid3" id="items"></div>
   <p class="muted" id="noItems" hidden>Nothing matches yet. Upload the first one from your creator shelf.</p>
 </div></section>
+
+<!-- JACKPOT: 4-reel chrome card slot over an ocean with F1 powerboats -->
+<style>
+.slotwrap{max-width:720px;margin:0 auto}
+.jhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:12px}
+.jhead h2 span{color:var(--gold)}
+.machine{--chrome:linear-gradient(135deg,#ffffff,#9aa6b2 18%,#f4f7fa 36%,#5f6b77 55%,#e6ebef 72%,#7d8994 88%,#ffffff);border-radius:26px;padding:7px;background:var(--chrome);box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.6)}
+.machine-in{border-radius:20px;overflow:hidden;background:#04101a;position:relative}
+.sea{position:relative;height:clamp(150px,30vw,210px);overflow:hidden}
+.sea svg{position:absolute;inset:0;width:100%;height:100%}
+.wv{animation:wave 9s linear infinite}.wv.b{animation-duration:6s}.wv.c{animation-duration:4s}
+@keyframes wave{to{transform:translateX(-800px)}}
+.boat{animation:race 7s linear infinite}.boat.b2{animation-duration:9.5s;animation-delay:-3s}.boat.b3{animation-duration:12s;animation-delay:-7s}
+@keyframes race{from{transform:translateX(-220px)}to{transform:translateX(1020px)}}
+.bob{animation:bob 1.1s ease-in-out infinite alternate}.b2 .bob{animation-duration:.9s}.b3 .bob{animation-duration:1.3s}
+@keyframes bob{to{transform:translateY(-3px) rotate(-1.2deg)}}
+.spray{animation:spray .5s linear infinite}@keyframes spray{50%{opacity:.4;transform:scaleX(.9)}}
+.title{position:absolute;left:0;right:0;top:8px;text-align:center;font-family:Unbounded,sans-serif;font-weight:700;font-size:clamp(24px,6vw,44px);letter-spacing:.02em;color:transparent;background:linear-gradient(180deg,#fff 10%,#b9c3cc 45%,#59646f 52%,#e9eef2 70%,#fff);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(91,212,239,.45))}
+.title span{background:linear-gradient(180deg,#fff3c4,#e9c46a 50%,#8a5a0a);-webkit-background-clip:text;background-clip:text}
+.pots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;background:linear-gradient(180deg,#0b1a26,#06121b)}
+.pot{border-radius:12px;padding:6px 4px;text-align:center;background:#03090f;border:2px solid transparent;background-clip:padding-box;position:relative}
+.pot::before{content:"";position:absolute;inset:-2px;border-radius:13px;z-index:-1;background:var(--c)}
+.pot small{display:block;font-family:Unbounded,sans-serif;font-size:clamp(9px,1.8vw,12px);letter-spacing:.04em;color:var(--t)}
+.pot b{display:block;font-family:Unbounded,sans-serif;font-size:clamp(12px,2.6vw,18px);color:#fff;white-space:nowrap}
+.pot.grand{--c:linear-gradient(135deg,#fff3c4,#b8862b,#ffe7a1,#8a5a0a);--t:#ffe7a1}
+.pot.major{--c:linear-gradient(135deg,#ffb3a6,#d4122d,#ff9a7a);--t:#ff9a7a}
+.pot.minor{--c:linear-gradient(135deg,#e0a6ff,#8a2be2,#e0a6ff);--t:#e0a6ff}
+.pot.mini{--c:linear-gradient(135deg,#bdf1ff,#1f8fbf,#bdf1ff);--t:#9fe6ff}
+.pot.flash{animation:flash .4s 6 alternate}@keyframes flash{to{filter:brightness(1.8)}}
+.reels{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;background:linear-gradient(180deg,#073047 0%,#041c2c 60%,#03121c);--cell:110px}
+.reels::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(170deg,transparent 0 22px,rgba(91,212,239,.05) 22px 24px);animation:drift 6s linear infinite;pointer-events:none}
+@keyframes drift{to{background-position:0 48px}}
+.reel{position:relative;height:calc(var(--cell)*3);overflow:hidden;border-radius:12px;background:rgba(2,10,16,.55);box-shadow:inset 0 10px 18px rgba(0,0,0,.6),inset 0 -10px 18px rgba(0,0,0,.6)}
+.strip{will-change:transform}
+.strip.blur .sym{filter:blur(2px) brightness(1.1)}
+.sym{height:var(--cell);padding:4px}
+.cd{position:relative;height:100%;border-radius:10px;padding:3px;background:var(--chrome,linear-gradient(135deg,#fff,#9aa6b2 20%,#f4f7fa 40%,#5f6b77 60%,#e6ebef 80%,#fff));box-shadow:0 3px 8px rgba(0,0,0,.5);overflow:hidden}
+.cd .ph{height:100%;border-radius:7px;background:#05080c var(--img) var(--pos,50% 50%)/cover no-repeat;position:relative;overflow:hidden}
+.cd .ph::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-70%);animation:sheen2 3.2s ease-in-out infinite;animation-delay:var(--sd,0s)}
+@keyframes sheen2{0%,55%{transform:translateX(-70%)}85%,100%{transform:translateX(70%)}}
+.cd em{position:absolute;left:6px;right:6px;bottom:6px;font:700 clamp(8px,1.7vw,11px)/1.1 Unbounded,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 3px #000;text-align:center}
+.cd.grand{--chrome:linear-gradient(135deg,#fff3c4,#b8862b 25%,#ffe7a1 50%,#8a5a0a 75%,#ffeaa8)}
+.cd.major{--chrome:linear-gradient(135deg,#ffd0c7,#d4122d 35%,#ffe1d9 55%,#8b0a1c 80%,#ffd0c7)}
+.cd.minor{--chrome:linear-gradient(135deg,#f1d9ff,#8a2be2 35%,#f4e6ff 55%,#4b1386 80%,#f1d9ff)}
+.cd.mini{--chrome:linear-gradient(135deg,#dff8ff,#1f8fbf 35%,#e9fbff 55%,#0b4a66 80%,#dff8ff)}
+.sym.land{animation:land .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--ld,0s)}
+@keyframes land{from{transform:translateY(-10px)}}
+.sym.hit .cd{animation:hitp .6s ease-in-out infinite alternate;box-shadow:0 0 0 2px #fff,0 0 22px var(--gold)}
+@keyframes hitp{to{transform:scale(1.05);filter:brightness(1.2)}}
+.ctrl{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:10px 12px;background:linear-gradient(180deg,#0a1520,#03080d)}
+.ctrl .info{font-size:13px;color:var(--muted);line-height:1.3}.ctrl .info b{display:block;font-family:Unbounded,sans-serif;color:#fff;font-size:clamp(14px,3vw,20px)}
+.ctrl .r{text-align:right}
+.spin{width:clamp(76px,18vw,96px);height:clamp(76px,18vw,96px);border-radius:50%;border:0;cursor:pointer;font:700 clamp(14px,3vw,17px) Unbounded,sans-serif;color:#1b1205;background:radial-gradient(circle at 35% 30%,#fff9df,#e9c46a 45%,#8a5a0a);box-shadow:0 0 0 5px #c9d2da,0 0 0 7px #5f6b77,0 8px 20px rgba(0,0,0,.6)}
+.spin:active{transform:scale(.95)}.spin:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed}
+.tgl{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-size:13px;margin-top:4px}
+.tgl[aria-pressed=true]{background:var(--aqua);color:#04101a;border-color:var(--aqua)}
+.jres{text-align:center;min-height:48px;font-size:16px;margin:12px 0 4px}
+.jres b{font-family:Unbounded,sans-serif;color:var(--gold)}
+.paytbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.pay{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:13px}
+.pay i{flex:none;width:34px;height:42px;border-radius:6px;background:#000 var(--img) var(--pos,50% 50%)/cover;font-style:normal}
+.pay b{display:block;font-size:13px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
+.big{position:fixed;inset:0;z-index:25;display:none;place-items:center;padding:16px;background:radial-gradient(circle,rgba(233,196,106,.22),rgba(2,8,10,.93) 60%)}
+.big.on{display:grid}
+.big .card{max-width:560px;width:100%;text-align:center;border-color:var(--gold)}
+.big h3{font-size:clamp(24px,5.5vw,42px);color:var(--gold);margin-bottom:.2em}
+.big .amt{font-family:Unbounded,sans-serif;font-size:clamp(28px,7vw,52px);color:#fff}
+.mults{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0}
+.mults .cd{height:auto;aspect-ratio:3/4;transition:transform .15s,filter .15s;filter:brightness(.55)}
+.mults .cd.on{transform:scale(1.1);filter:brightness(1.2);box-shadow:0 0 0 2px #fff,0 0 24px var(--gold)}
+.mults .cd em{font-size:clamp(14px,3.5vw,22px);bottom:auto;top:50%;transform:translateY(-50%)}
+</style>
+<section class="room" id="slots" aria-label="Jackpot"><div class="stage"><div class="slotwrap">
+  <div class="jhead"><div><h2>TECH<span>$</span>ESH Jackpot</h2><p class="muted" style="margin:0">Free to play. Line up four matching cards side by side to win, then hit the multiplier. Four F1 Driver and Alfinito&rsquo;s Cove cards wins the Grand: a free print.</p></div></div>
+  <div class="machine"><div class="machine-in">
+    <div class="sea" aria-hidden="true">
+      <svg viewBox="0 0 800 210" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1030"/><stop offset=".55" stop-color="#3b1f5e"/><stop offset="1" stop-color="#c2547a"/></linearGradient>
+          <linearGradient id="sea1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a6f8f"/><stop offset="1" stop-color="#062a3d"/></linearGradient>
+          <linearGradient id="hullG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#9aa6b2"/><stop offset="1" stop-color="#3d4650"/></linearGradient>
+          <g id="pb"><path class="spray" d="M-120 30q50-14 110-6l0 8q-60 4-110 2z" fill="#fff" opacity=".7"/><path d="M0 18h120l26 6-10 10H0z" fill="url(#hullG)"/><path d="M0 22h132" style="stroke:var(--hc)" stroke-width="6"/><path d="M46 18l12-14h26l8 14z" fill="#0b1a26" stroke="#e6ebef" stroke-width="2"/><path d="M4 18V4h16l4 14z" style="fill:var(--hc)"/><circle cx="70" cy="9" r="5" style="fill:var(--hc)"/></g>
+        </defs>
+        <rect width="800" height="210" fill="url(#sky)"/>
+        <circle cx="640" cy="44" r="18" fill="#fff4d6" opacity=".9"/>
+        <g fill="#140c28" opacity=".9"><rect x="20" y="92" width="26" height="40"/><rect x="50" y="76" width="18" height="56"/><rect x="72" y="100" width="30" height="32"/><rect x="560" y="84" width="22" height="48"/><rect x="586" y="66" width="14" height="66"/><rect x="604" y="96" width="34" height="36"/><rect x="700" y="80" width="20" height="52"/><rect x="724" y="98" width="40" height="34"/></g>
+        <rect y="126" width="800" height="84" fill="url(#sea1)"/>
+        <g class="wv"><path d="M0 132q25-8 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 V210H0z" fill="#2a8fb0" opacity=".55"/></g>
+        <g class="boat b3" style="--hc:#e9c46a"><g transform="translate(0 132) scale(.55)"><g class="bob"><use href="#pb"/></g></g></g>
+        <g class="wv b"><path d="M0 150q20-7 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 V210H0z" fill="#1b7596" opacity=".7"/></g>
+        <g class="boat b2" style="--hc:#d4122d"><g transform="translate(0 148) scale(.75)"><g class="bob"><use href="#pb"/></g></g></g>
+        <g class="boat" style="--hc:#5bd4ef"><g transform="translate(0 164) scale(.95)"><g class="bob"><use href="#pb"/></g></g></g>
+        <g class="wv c"><path d="M0 182q30-10 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 V210H0z" fill="#0d4f6b"/></g>
+      </svg>
+      <div class="title">TECH<span>$</span>ESH</div>
+    </div>
+    <div class="pots" id="pots"></div>
+    <div class="reels" id="reels"></div>
+    <div class="ctrl">
+      <div class="info">Free plays today<b id="playsLeft">5</b><button class="tgl" id="autoBtn" aria-pressed="false">Auto</button></div>
+      <button class="spin" id="playBtn" aria-label="Spin">SPIN</button>
+      <div class="info r">Win<b id="winAmt">&mdash;</b><button class="tgl" id="rulesBtn" type="button">Rules</button></div>
+    </div>
+  </div></div>
+  <p class="jres" id="jres" aria-live="polite">Hit Spin to play.</p>
+  <details><summary class="muted small" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Paytable and odds</summary><div class="paytbl" id="paytbl"></div><p class="muted small" id="oddsLine"></p></details>
+  <p class="muted small" style="text-align:center">No purchase necessary. Buying Dbucks or a membership doesn&rsquo;t buy spins or change the odds. Prizes are promo points, membership perks and printed items, never cash.</p>
+</div></div></section>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="big" id="big" role="dialog" aria-modal="true" aria-labelledby="bigT"><div class="card" id="bigBody"></div></div>
 
 <!-- CREATOR -->
 <style>
@@ -353,31 +479,48 @@ label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
 
 <!-- FOUNDER -->
 <style>
-.fhero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:18px}
-.fhero .ava{width:84px;height:84px;font-size:24px;background:var(--ivory)}
+.fhero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center;margin-bottom:22px}
+.fhero figure{margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/5;max-height:70vh}
+.fhero figure img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.fhero h2{font-size:clamp(28px,4.6vw,44px);color:var(--ivory)}
+.fhero .quote{font-size:18px;color:var(--ivory);border-left:3px solid var(--aqua);padding-left:12px;margin:12px 0}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .links a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px}
 .vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-.vid{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#11303a,#04141a);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;padding:12px;user-select:none;-webkit-user-select:none}
-.vid::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 18px,rgba(255,255,255,.025) 18px 36px)}
+.vid{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#11303a,#04141a) center/cover no-repeat;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;padding:12px;user-select:none;-webkit-user-select:none}
+.vid::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,8,10,.1) 30%,rgba(2,8,10,.92));backdrop-filter:blur(1.5px)}
 .vid .lock{position:absolute;top:10px;right:10px;font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(2,10,13,.8);color:var(--coral)}
-.vid b{position:relative;font-size:15px}.vid .vb{position:relative;display:flex;gap:6px;margin-top:8px}
+.vid b{position:relative;font-size:15px}.vid .vb{position:relative;display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .vid .vb button{min-height:36px;padding:4px 12px;border-radius:999px;border:0;cursor:pointer;font-size:13px;font-weight:600}
-.offer{display:flex;flex-direction:column;gap:6px}
+.offer{display:flex;flex-direction:column;gap:8px}
+.offer img{width:100%;border-radius:12px;display:block}
 .offer .big{font-family:Unbounded,sans-serif;font-size:clamp(26px,4vw,36px);color:var(--ivory);white-space:nowrap}
+.offer ul{margin:0;padding-left:18px;color:var(--muted)}
+@media(max-width:760px){.fhero{grid-template-columns:minmax(0,1fr)}.fhero figure{aspect-ratio:4/4.4}}
 </style>
 <section class="room" id="founder" aria-label="Founder"><div class="stage">
-  <div class="fhero"><div class="ava">DA</div><div style="flex:1;min-width:220px"><p class="muted small" style="margin:0">Creator and founder</p><h2 style="margin:2px 0">Dillon Jaager Alfinito, The Architect</h2><div class="links" id="fLinks"></div></div></div>
+  <div class="fhero">
+    <div><p class="muted small" style="margin:0">Creator and founder</p><h2>Dillon Jaager Alfinito, The AI Architect</h2>
+      <p class="quote">Intelligence is the tool. Architecture is the advantage.</p>
+      <p class="muted">Founder of SoCleanSocial, Tech Sesh and DJ AI Skool. Every message on this site comes to him, and he answers personally.</p>
+      <div class="links" id="fLinks"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn go" data-jump="contactForm">Send Dillon a message</button><button class="btn glass" data-link="coachingUrl">Book a 1-on-1</button></div>
+    </div>
+    <figure><img src="img/founder-stage.jpg" alt="Dillon Jaager Alfinito on stage speaking about AI technology strategy" loading="lazy"></figure>
+  </div>
   <h3>Members-only videos</h3>
   <p class="muted small">These stream only to members, with no download button. Tap one to go straight to Skool or checkout.</p>
   <div class="vids" id="vids"></div>
   <div class="grid2" style="margin-top:18px">
-    <div class="card offer"><h3 style="margin:0">1-on-1 AI architect sit-down</h3><span class="big">30 min</span>
+    <div class="card offer"><img src="img/skool-crash-course.jpg" alt="DJ AI Skool Tech Sesh, 65 dollar one-time crash course" loading="lazy">
+      <h3 style="margin:4px 0 0">DJ AI Skool crash course</h3><span class="big"><span id="classPrice">$65</span> one-time</span>
+      <ul><li>Under <span id="classMins">15</span>-minute video</li><li>Copy-and-paste prompts</li><li>Direct software links</li><li>Simple step-by-step setup</li><li>Real tools. Real talk. No fake flex.</li></ul>
+      <p class="muted small" style="margin:0">Software costs are separate. No income guaranteed. Joining the DJ AI Skool community on Skool is free.</p>
+      <button class="btn go" data-link="crashCourseUrl">Get the crash course</button><button class="btn glass" data-link="skoolUrl">Join the free community</button></div>
+    <div class="card offer"><img src="img/ai-architect.jpg" alt="The AI Architect, Tape One: a robot teaching a class of people at laptops" loading="lazy">
+      <h3 style="margin:4px 0 0">1-on-1 AI architect sit-down</h3><span class="big">30 min</span>
       <p class="muted" style="margin:0">A private session with Dillon. Learn how chatbots are built to keep you pleased, where they cave, flatter or contradict themselves, and how to stay in charge of them. Bring your own projects and prompts.</p>
-      <button class="btn go" data-link="coachingUrl" style="margin-top:8px">Book a sit-down</button></div>
-    <div class="card offer"><h3 style="margin:0">DJ AI Skool class</h3><span class="big" id="classPrice">$65</span>
-      <p class="muted" style="margin:0"><span id="classMins">15</span>-minute hustler classes: low-budget startups and AI tools, voiced by Dillon. Separate subscription from Tech Sesh.</p>
-      <button class="btn glass" data-link="skoolUrl" style="margin-top:8px">Go to DJ AI Skool</button></div>
+      <button class="btn glass" data-link="coachingUrl">Book a sit-down</button></div>
   </div>
   <form class="card" id="contactForm" style="margin-top:18px">
     <h3>Send Dillon a personal message</h3>
@@ -391,17 +534,20 @@ label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
 
 <!-- PLANS -->
 <style>
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:12px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:12px}
 .plan{display:flex;flex-direction:column;gap:8px}
-.plan .big{font-family:Unbounded,sans-serif;font-size:30px;color:var(--ivory);white-space:nowrap}
+.plan .big{font-family:Unbounded,sans-serif;font-size:28px;color:var(--ivory);white-space:nowrap}
+.plan .big small{font-size:14px;color:var(--muted)}
 .plan ul{margin:0;padding-left:18px;color:var(--muted);font-size:15px}
 .plan .btn{margin-top:auto}
-.plan.hl{border-color:var(--aqua);box-shadow:0 0 0 1px var(--aqua)}
+.plan.premium{border-color:var(--aqua)}.plan.elite{border-color:#c9a8ff}.plan.diamond{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.trialnote{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:999px;background:rgba(91,212,239,.12);border:1px solid rgba(91,212,239,.4);font-size:14px}
 .access{margin-top:16px;border-left:3px solid var(--coral);padding:10px 14px;background:var(--panel)}
 </style>
 <section class="room" id="plans" aria-label="Plans"><div class="stage">
-  <h2>Plans</h2>
-  <p class="muted" style="margin:0">Two separate memberships: one for the Tech Sesh site, one for DJ AI Skool.</p>
+  <h2>Memberships</h2>
+  <p class="muted" style="margin:0">Pick a tier. Your first 7 days are free, and billing starts on day 7. DJ AI Skool is separate.</p>
+  <span class="trialnote">7 days free, then billed weekly. Cancel anytime before day 7 and pay nothing.</span>
   <div class="plans" id="planGrid"></div>
   <p class="access">Every feature is free for people with disabilities. Send Dillon a message from the Founder room to sign up.</p>
 </div></section>
@@ -424,13 +570,28 @@ label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
 const CONFIG={
   api:'/api',
   siteUrl:'https://socleansocial.com',
-  skoolUrl:'',        // your DJ AI Skool link
-  checkoutUrl:'',     // Stripe payment link for the Tech Sesh membership
+  skoolUrl:'https://www.skool.com/dj-ai-skool-9299/about',
+  crashCourseUrl:'',  // checkout link for the $65 crash course (falls back to Skool)
   coachingUrl:'',     // booking or payment link for the 30-minute sit-down
+  dbucksCheckoutUrl:'', // Stripe link for Dbucks packs
+  tiers:[             // weekly memberships; billing starts on day 7
+    {id:'premium',name:'Premium',price:5.99,url:''},
+    {id:'elite',name:'Elite',price:14.99,url:''},
+    {id:'diamond',name:'Diamond',price:25.99,url:''}
+  ],
   classPrice:65, classMinutes:15,
-  sitePrice:5.99,
   feeRate:0.03, feeOver:1,
-  freeMessages:10, startCredits:100, scanCost:5
+  firstBuyBonus:100,   // Dbucks on us with the first Dbucks purchase
+  packs:[10,25,50,100],
+  freeMessages:10, startCredits:100, scanCost:5,
+  freePlays:5,         // free Jackpot plays per day, no purchase needed
+  perk:'1 free day of Premium perks', // membership-perk prize option
+  slot:{
+    // 1 in N for each jackpot; line = chance of a regular four-in-a-row
+    odds:{grand:5000,major:1000,minor:250,mini:80,line:0.22},
+    seed:{major:250,minor:50,mini:10},      // progressive starting points
+    grow:{major:0.1,minor:0.05,mini:0.02}   // points added per spin
+  }
 };
 const SITE=[['Foundation','/'],['Millionaire Market','/millionaire-market'],['SoFacts Hub','/sofacts'],['ChillSociety','/chillsociety'],['Tech Sesh',null]];
 const HEADLINES=[ // Hackaday, 3 Dec 2026. The live site pulls the newest from the Worker.
@@ -442,9 +603,9 @@ const HEADLINES=[ // Hackaday, 3 Dec 2026. The live site pulls the newest from t
  ['Stabilizing Z-Pinch Nuclear Fusion With Sheared Flow','https://hackaday.com/2026/12/03/stabilizing-z-pinch-nuclear-fusion-with-sheared-flow/'],
  ['Some Renaissance Men Were… Women','https://hackaday.com/2026/12/03/some-renaissance-men-were-women/']
 ];
-const ROOMS=[['lobby','Lobby'],['feed','Feed'],['market','Print Market'],['creator','Creator'],['vault','Card Vault'],['dbot','D-BOT'],['founder','Founder'],['plans','Plans']];
+const ROOMS=[['lobby','Lobby'],['feed','Feed'],['market','Millionaire Market'],['slots','Jackpot'],['creator','Creator'],['vault','Card Vault'],['dbot','D-BOT'],['founder','Founder'],['plans','Plans']];
 const CATS=['Cars','Houses','Household','Animal helmets','Tools','Toys'];
-const CATCOL={Cars:'#ff6f59',Houses:'#f3ead8',Household:'#4fd8c8','Animal helmets':'#ffb27a',Tools:'#9fc3ff',Toys:'#c9a8ff'};
+const CATCOL={Cars:'#ff6f59',Houses:'#f3ead8',Household:'#5bd4ef','Animal helmets':'#ffb27a',Tools:'#9fc3ff',Toys:'#c9a8ff'};
 const GLYPH={
  Cars:'<path d="M8 40l8-14h32l8 14v10H8z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><circle cx="20" cy="50" r="6"/><circle cx="44" cy="50" r="6"/>',
  Houses:'<path d="M10 30L32 12l22 18v24H10z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><rect x="27" y="38" width="10" height="16"/>',
@@ -453,7 +614,31 @@ const GLYPH={
  Tools:'<path d="M44 10a12 12 0 0 0-14 16L10 46l8 8 20-20a12 12 0 0 0 16-14l-8 8-8-8z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>',
  Toys:'<path d="M32 8l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>'
 };
-const PEOPLE=[['Nova Prints','#4fd8c8'],['Garage Gabe','#ff6f59'],['Helmet Hana','#ffb27a'],['Rookie Ray','#9fc3ff'],['Tiny Homes Tomas','#f3ead8'],['Card Queen Kay','#c9a8ff'],['Layer Lines Lu','#7fe0a0']];
+// Ticket deck: scenes from the Chrome After Dark ticket set, rebranded Tech$esh.
+const TICKETS=[
+ ['001','Offshore Red',''],
+ ['022','VIP Beach DJ','One more track. Still not your night.'],
+ ['023','Stadium Concert','Encore denied. Try again.'],
+ ['024','EDM Festival','Bass dropped. Luck didn’t.'],
+ ['025','Rooftop House Set','VIP view. Wrong guest list.'],
+ ['026','Jazz After Hours','Smooth night. Rough outcome.'],
+ ['027','Baseball Night','Bottom of the ninth. No miracle.'],
+ ['028','Home Run Club','Swing big. Missed bigger.'],
+ ['029','Football Prime Time','Under the lights. Out of bounds.'],
+ ['030','Touchdown Drive','Great throw. Wrong result.'],
+ ['031','Soccer Final','Extra time. No extra luck.'],
+ ['032','Penalty Kick','Right idea. Wrong corner.'],
+ ['033','Demon Gala','Hell of a party. Still not invited.'],
+ ['034','Inferno Rave','Fire everywhere. Jackpot nowhere.'],
+ ['035','Demon Throne','Royal treatment. Fatal odds.'],
+ ['036','Fallen Angel','Heaven missed your call.'],
+ ['037','Supercar Meet','Horsepower helps. Not enough.'],
+ ['038','Yacht After Dark','Champagne popped. Chance dropped.'],
+ ['039','Helipad Arrival','You’re here. The prize isn’t.'],
+ ['040','Luxury Boxing Night','Big swing. No payout.'],
+ ['041','Masquerade Ball','Beautiful mask. Brutal luck.']
+].map(([g,n,t])=>({g,n,t,src:`img/tickets/g${g}.jpg`}));
+const PEOPLE=[['Nova Prints','#5bd4ef'],['Garage Gabe','#ff6f59'],['Helmet Hana','#ffb27a'],['Rookie Ray','#9fc3ff'],['Tiny Homes Tomas','#f3ead8'],['Card Queen Kay','#c9a8ff'],['Layer Lines Lu','#7fe0a0']];
 const SAMPLE_POSTS=[
  {id:'s1',who:'Garage Gabe',text:'Desert buggy chassis, printed in PETG over two nights. Fits a standard 1:10 motor mount. File is in the market.',likes:212,shares:31},
  {id:'s2',who:'Card Queen Kay',text:'Pulled a rookie auto tonight. Running it through the vault for a pre-grade before I decide where to send it.',likes:148,shares:12},
@@ -466,7 +651,7 @@ const SAMPLE_ITEMS=[
  {id:'i3',t:'Tiny house kit, 1:24',c:'Houses',p:15,by:'Tiny Homes Tomas'},
  {id:'i4',t:'A-frame cabin with loft',c:'Houses',p:0,by:'Tiny Homes Tomas'},
  {id:'i5',t:'Hex toilet paper holder',c:'Household',p:3,by:'Layer Lines Lu'},
- {id:'i6',t:'Cable clip set',c:'Household',p:.99,by:'Layer Lines Lu'},
+ {id:'i6',t:'Cable clip set',c:'Household',p:1,by:'Layer Lines Lu'},
  {id:'i7',t:'Wolf helmet, wearable',c:'Animal helmets',p:24,by:'Helmet Hana'},
  {id:'i8',t:'Shark helmet, wearable',c:'Animal helmets',p:22,by:'Helmet Hana'},
  {id:'i9',t:'Fold-flat phone stand',c:'Tools',p:0,by:'Tech Sesh vault'},
@@ -481,23 +666,26 @@ Write your own rules, the way every AI runs on rules someone wrote: what it does
 AI does the reps, you make the calls. Keep passwords and bank details out of chats. Check its homework, because it leans toward telling you what you want to hear. Keep a human sign-off on big moves. Learn from it instead of leaning on it.
 
 Symbiosis means both sides bring something and neither owns the other. People keep the off switch and the final say. What can I help you with?`;
-const QUICK=['How do I start 3D printing?','How do I sell a print here?','What makes a card grade a 10?','How should I use AI every day?'];
+const QUICK=['How do I start 3D printing?','How does the Jackpot work?','What are Dbucks?','What makes a card grade a 10?','How should I use AI every day?'];
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>n===0?'Free':'$'+Number(n).toFixed(2);
+const db=n=>n===0?'Free':`${n} Dbuck${n===1?'':'s'}`;
 const fee=p=>p>CONFIG.feeOver?Math.round(p*CONFIG.feeRate*100)/100:0;
 const initials=n=>String(n).split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()||'?';
-const colorOf=n=>(PEOPLE.find(p=>p[0]===n)||[0,'#4fd8c8'])[1];
+const colorOf=n=>(PEOPLE.find(p=>p[0]===n)||[0,'#5bd4ef'])[1];
+const rnd=n=>Math.floor(Math.random()*n);
 const store={get(k,d){try{const v=localStorage.getItem('ts_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ts_'+k,JSON.stringify(v))}catch(e){}}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const buzz=p=>{try{!reduce&&navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800)}
-function openLink(key,label){const u=CONFIG[key];if(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}else toast((label||'This link')+' goes live once Dillon adds it')}
+function openLink(key,label){if(key==='crashCourseUrl'&&!CONFIG.crashCourseUrl)key='skoolUrl';const u=key.includes('.')?key.split('.').reduce((o,k)=>o&&o[k],CONFIG):CONFIG[key];if(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}else toast((label||'This link')+' goes live once Dillon adds it')}
 async function api(path,body){const r=await fetch(CONFIG.api+path,{method:body?'POST':'GET',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});if(!r.ok){let m='Request failed';try{m=(await r.json()).error||m}catch(e){}const err=new Error(m);err.status=r.status;throw err}return r.json()}
 function sheet(html){$('#sheetBody').innerHTML=html;$('#sheet').classList.add('on');const f=$('#sheetBody button');if(f)f.focus()}
 function closeSheet(){$('#sheet').classList.remove('on')}
-$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.dataset.close!==undefined)closeSheet()});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))closeSheet()});
 
 /* ---------- state ---------- */
 const S={
@@ -510,6 +698,8 @@ const S={
   mine:store.get('mine',[]),
   credits:store.get('credits',CONFIG.startCredits),
   cards:store.get('cards',[]),
+  wallet:store.get('wallet',{dbucks:0,points:0,vouchers:0,perks:[],bought:false}),
+  owned:store.get('owned',[]),
   cat:'All',q:''
 };
 const save=k=>store.set(k,S[k]);
@@ -522,20 +712,22 @@ api('/feed').then(d=>{if(d&&Array.isArray(d.items)&&d.items.length)renderTicker(
 
 const ring=$('#ring');
 $('#tabs').innerHTML=ROOMS.map(([id,l],i)=>`<button role="tab" id="tab-${id}" aria-controls="${id}" aria-selected="${i===0}" data-goto="${id}">${l}</button>`).join('');
-let cur=0;
-function go(id,smooth=true){const el=document.getElementById(id);if(!el)return;ring.scrollTo({left:el.offsetLeft,behavior:smooth?'smooth':'auto'})}
-let shown=-1;
-function setCur(i){if(i===shown)return;shown=cur=i;document.querySelectorAll('#tabs button').forEach((b,j)=>b.setAttribute('aria-selected',j===i));const tb=$('#tab-'+ROOMS[i][0]);tb.scrollIntoView({block:'nearest',inline:'center'});if(location.hash!=='#'+ROOMS[i][0])history.replaceState(null,'','#'+ROOMS[i][0])}
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0,shown=-1;
+function go(id,smooth=true){const el=document.getElementById(id);if(!el)return;if(smooth){ring.scrollTo({left:el.offsetLeft,behavior:'smooth'})}else{ring.style.scrollBehavior='auto';ring.scrollLeft=el.offsetLeft;ring.style.scrollBehavior=''}}
+function setCur(i){if(i===shown)return;shown=cur=i;document.querySelectorAll('#tabs button').forEach((b,j)=>b.setAttribute('aria-selected',j===i));$('#tab-'+ROOMS[i][0]).scrollIntoView({block:'nearest',inline:'center'});if(location.hash!=='#'+ROOMS[i][0])history.replaceState(null,'','#'+ROOMS[i][0])}
 const stages=[...document.querySelectorAll('.room .stage')];
 let raf=0;
 function turn(){raf=0;const w=ring.clientWidth||1,x=ring.scrollLeft;const i=Math.round(x/w);if(i>=0&&i<ROOMS.length)setCur(i);if(reduce)return;stages.forEach((s,j)=>{const o=Math.max(-1,Math.min(1,j-x/w));s.style.transform=o?`rotateY(${o*-28}deg) scale(${1-Math.abs(o)*.08})`:'';s.style.opacity=1-Math.abs(o)*.35})}
 ring.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(turn)},{passive:true});
 addEventListener('resize',()=>go(ROOMS[cur][0],false));
-document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){e.preventDefault();go(g.dataset.goto)}const l=e.target.closest('[data-link]');if(l){e.preventDefault();openLink(l.dataset.link,l.textContent.trim())}});
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-goto]');if(g){e.preventDefault();closeSheet();go(g.dataset.goto)}
+  const l=e.target.closest('[data-link]');if(l){e.preventDefault();openLink(l.dataset.link,l.textContent.trim())}
+  const j=e.target.closest('[data-jump]');if(j){e.preventDefault();const t=document.getElementById(j.dataset.jump);t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});const f=t.querySelector('input');if(f)setTimeout(()=>f.focus({preventScroll:true}),400)}
+});
 $('#prevRoom').onclick=()=>go(ROOMS[(cur-1+ROOMS.length)%ROOMS.length][0]);
 $('#nextRoom').onclick=()=>go(ROOMS[(cur+1)%ROOMS.length][0]);
-document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')$('#nextRoom').click();if(e.key==='ArrowLeft')$('#prevRoom').click();if(e.key==='Escape')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')$('#nextRoom').click();if(e.key==='ArrowLeft')$('#prevRoom').click();if(e.key==='Escape'){closeSheet();closeBig()}});
 function fromHash(){const id=location.hash.slice(1);if(ROOMS.some(r=>r[0]===id))go(id,false)}
 addEventListener('hashchange',fromHash);
 
@@ -545,7 +737,8 @@ function allItems(){return [...S.mine,...SAMPLE_ITEMS]}
 function myName(){return S.me.trim()||'You'}
 function renderStories(){
   const s=[`<label class="story add"><i>+</i>Your story<input type="file" accept="image/*,video/*" hidden id="storyFile"></label>`,
-   `<button class="story" data-goto="dbot"><i>D</i>D-BOT</button>`,`<button class="story" data-goto="founder"><i>DA</i>Founder</button>`,`<button class="story" data-goto="vault"><i>CV</i>Card Vault</button>`]
+   `<button class="story" data-goto="slots"><i style="background:linear-gradient(135deg,#ffe7a1,#b8862b);color:#1b1205">$</i>Jackpot</button>`,
+   `<button class="story" data-goto="dbot"><i>D</i>D-BOT</button>`,`<button class="story" data-goto="founder"><i style="background:url(img/founder-desk.jpg) center 18%/cover"></i>Founder</button>`,`<button class="story" data-goto="vault"><i>CV</i>Card Vault</button>`]
    .concat(PEOPLE.map(([n,c])=>`<button class="story" data-goto="feed"><i style="background:${c};color:#061217">${initials(n)}</i>${esc(n.split(' ')[0])}</button>`));
   $('#stories').innerHTML=s.join('');
   $('#storyFile').onchange=e=>{if(e.target.files[0])toast('Story added. It shows for 24 hours on the live site.')};
@@ -553,12 +746,11 @@ function renderStories(){
 function renderScreens(){
   const items=allItems().filter(i=>i.p>0).sort((a,b)=>b.p-a.p);
   const top=allPosts().slice().sort((a,b)=>likes(b)-likes(a))[0];
-  const cards=S.cards.filter(c=>c.grade).length;
   $('#screens').innerHTML=[
    ['Most liked post',top?`${top.who}: ${likes(top)} likes`:'Be the first to post'],
-   ['Top listing',items[0]?`${items[0].t}, ${money(items[0].p)}`:'List the first print'],
-   ['Card vault',cards?`${cards} card${cards>1?'s':''} pre-graded by you`:`${S.credits} free credits waiting`],
-   ['DJ AI Skool',`${CONFIG.classMinutes}-minute classes, $${CONFIG.classPrice}`]
+   ['Top Millionaire Market listing',items[0]?`${items[0].t}, ${db(items[0].p)}`:'List the first design'],
+   ['Jackpot',`${playsLeft()} free plays left today`],
+   ['DJ AI Skool',`$${CONFIG.classPrice} one-time crash course`]
   ].map(([a,b])=>`<div class="screen"><small>${a}</small><strong>${esc(b)}</strong></div>`).join('');
 }
 
@@ -579,27 +771,176 @@ $('#posts').addEventListener('click',e=>{
 });
 $('#composer').addEventListener('submit',e=>{e.preventDefault();const t=$('#postText').value.trim();const file=$('#postFile').files[0];if(!t&&!file)return toast('Write something or add a photo');
   const p={id:'p'+Date.now(),who:myName(),text:t,likes:0,shares:0,mine:1};
-  const done=()=>{S.posts.unshift(p);try{save('posts')}catch(err){}renderPosts();renderStats();renderScreens();$('#composer').reset();toast('Posted')};
+  const done=()=>{S.posts.unshift(p);save('posts');renderPosts();renderStats();renderScreens();$('#composer').reset();toast('Posted')};
   if(file&&file.size<1.5e6){const r=new FileReader();r.onload=()=>{p.img=r.result;done()};r.readAsDataURL(file)}else{if(file)toast('Photo over 1.5 MB: posted text only in this preview');done()}
 });
 
-/* ---------- market ---------- */
+/* ---------- wallet and Millionaire Market ---------- */
+function renderWallet(){const w=S.wallet;
+  $('#wallet').innerHTML=`<div><b>${w.dbucks}</b><span>Dbucks</span></div><div><b>${w.points}</b><span>Promo points</span></div><div><b>${w.vouchers}</b><span>Free-print vouchers</span></div><button class="btn go" id="buyDb">Get Dbucks</button>`;
+  $('#buyDb').onclick=buyDbucks;}
+function buyDbucks(){
+  sheet(`<h3 id="sheetTitle">Get Dbucks</h3><p class="muted small" style="margin:0">1 Dbuck = $1 of Millionaire Market credit.${S.wallet.bought?'':` Your first purchase comes with <b style="color:var(--gold)">${CONFIG.firstBuyBonus} Dbucks on us</b>.`}</p>
+  <div class="packs">${CONFIG.packs.map(n=>`<button data-pack="${n}"><b>${n} Dbucks</b><span class="muted small">$${n.toFixed(2)}${S.wallet.bought?'':` &middot; +${CONFIG.firstBuyBonus} bonus`}</span></button>`).join('')}</div>
+  <p class="muted small">Dbucks are store credit for designs. They have no cash value, can't be withdrawn, and don't buy Jackpot plays or change the odds.</p><button class="btn" data-close style="width:100%">Close</button>`);
+  $('#sheetBody .packs').onclick=e=>{const b=e.target.closest('[data-pack]');if(!b)return;closeSheet();openLink('dbucksCheckoutUrl','Dbucks checkout')};
+}
 function art(c){return `<div class="art" style="background:${CATCOL[c]}22;color:${CATCOL[c]}"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">${GLYPH[c]}</svg></div>`}
 function renderMarket(){
   $('#cats').innerHTML=['All',...CATS].map(c=>`<button aria-pressed="${S.cat===c}" data-cat="${c}">${c}</button>`).join('');
   const q=S.q.toLowerCase();
   const list=allItems().filter(i=>(S.cat==='All'||i.c===S.cat)&&(!q||(i.t+' '+i.by+' '+i.c).toLowerCase().includes(q)));
-  $('#items').innerHTML=list.map(i=>`<article class="item">${art(i.c)}<div class="body"><b>${esc(i.t)}</b><span class="tag">${esc(i.c)} &middot; by ${esc(i.by)}</span>
-   <div class="foot"><span class="price">${money(i.p)}</span><button class="btn ${i.p?'go':'glass'}" data-buy="${i.id}">${i.p?'Buy':'Get free'}</button></div></div></article>`).join('');
+  $('#items').innerHTML=list.map(i=>{const own=S.owned.includes(i.id);return `<article class="item">${art(i.c)}<div class="body"><b>${esc(i.t)}</b><span class="tag">${esc(i.c)} &middot; by ${esc(i.by)}</span>
+   <div class="foot"><span class="price">${db(i.p)}</span><button class="btn ${own?'':i.p?'go':'glass'}" data-buy="${esc(i.id)}">${own?'Owned':i.p?'Buy':'Get free'}</button></div></div></article>`}).join('');
   $('#noItems').hidden=list.length>0;
 }
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){S.cat=b.dataset.cat;renderMarket()}});
 $('#mSearch').addEventListener('input',e=>{S.q=e.target.value;renderMarket()});
-$('#items').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const i=allItems().find(x=>x.id===b.dataset.buy);if(!i)return;const f=fee(i.p);
-  sheet(`<h3 id="sheetTitle">${esc(i.t)}</h3><p class="muted small">by ${esc(i.by)}</p><div class="feebox"><div><span>You pay</span><b>${money(i.p)}</b></div><div><span>Tech Sesh service fee (3% of sales over $1, paid from the creator's share)</span><b>$${f.toFixed(2)}</b></div><div><span>Creator receives</span><b>$${(i.p-f).toFixed(2)}</b></div></div>
-  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn go" id="checkout" style="flex:1">${i.p?'Checkout':'Download free'}</button><button class="btn" data-close>Close</button></div>`);
-  $('#checkout').onclick=()=>{closeSheet();toast(i.p?'Checkout opens when payments are live':'Downloads open when the site is live')};
+function acquire(i,how){
+  const w=S.wallet;
+  if(how==='dbucks')w.dbucks-=i.p;if(how==='points')w.points-=i.p;if(how==='voucher')w.vouchers--;
+  S.owned.push(i.id);save('owned');save('wallet');closeSheet();renderWallet();renderMarket();
+  toast(i.p&&how!=='free'?`${i.t} is yours. The file downloads on the live site.`:'Added. The file downloads on the live site.');
+}
+$('#items').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const i=allItems().find(x=>x.id===b.dataset.buy);if(!i)return;
+  if(S.owned.includes(i.id))return toast('You already own this one');
+  if(!i.p)return acquire(i,'free');
+  const w=S.wallet,f=fee(i.p),opts=[];
+  if(w.vouchers>0)opts.push(['voucher','Use a free-print voucher']);
+  if(w.points>=i.p)opts.push(['points',`Pay ${i.p} promo points`]);
+  if(w.dbucks>=i.p)opts.push(['dbucks',`Pay ${db(i.p)}`]);
+  sheet(`<h3 id="sheetTitle">${esc(i.t)}</h3><p class="muted small">by ${esc(i.by)}</p><div class="feebox"><div><span>Price</span><b>${db(i.p)}</b></div><div><span>Tech Sesh service fee (3% of sales over 1 Dbuck, from the creator's share)</span><b>${f.toFixed(2)}</b></div><div><span>Creator receives</span><b>${(i.p-f).toFixed(2)}</b></div></div>
+  <div style="display:grid;gap:8px;margin-top:14px">${opts.map(([k,l],n)=>`<button class="btn ${n?'glass':'go'}" data-pay="${k}">${l}</button>`).join('')||`<p class="muted small" style="margin:0">Not enough in your wallet yet. Win promo points in the Jackpot, or get Dbucks.</p><button class="btn go" data-pay="get">Get Dbucks</button>`}<button class="btn" data-close>Close</button></div>`);
+  $('#sheetBody').onclick=ev=>{const p=ev.target.closest('[data-pay]');if(!p)return;if(p.dataset.pay==='get'){buyDbucks();return}acquire(i,p.dataset.pay)};
 });
+
+const playsKey=()=>'plays_'+today();
+let plays=store.get(playsKey(),0);
+const playsLeft=()=>Math.max(0,CONFIG.freePlays-plays);
+/* ---------- Jackpot: 4-reel chrome card slot ---------- */
+// Symbols are your ticket cards. pos = which part of the art shows in a tall reel card.
+const SYM={
+ f1:{n:'F1 Driver',src:'img/tickets/jackpot.jpg',pos:'55% 70%',tier:'grand'},
+ cove:{n:'Alfinito’s Cove',src:'img/tickets/cove.jpg',pos:'14% 50%',tier:'grand'},
+ g001:{n:'Offshore Red',src:'img/tickets/g001.jpg',pos:'45% 60%',tier:'major'},
+ g038:{n:'Yacht After Dark',src:'img/tickets/g038.jpg',pos:'60% 50%',tier:'minor'},
+ g037:{n:'Supercar Meet',src:'img/tickets/g037.jpg',pos:'40% 60%',tier:'mini'},
+ g041:{n:'Masquerade Ball',src:'img/tickets/g041.jpg',pos:'25% 40%',pts:5},
+ g040:{n:'Boxing Night',src:'img/tickets/g040.jpg',pos:'55% 40%',pts:4},
+ g029:{n:'Football Prime Time',src:'img/tickets/g029.jpg',pos:'70% 40%',pts:3},
+ g028:{n:'Home Run Club',src:'img/tickets/g028.jpg',pos:'45% 40%',pts:3},
+ g022:{n:'VIP Beach DJ',src:'img/tickets/g022.jpg',pos:'62% 40%',pts:2},
+ g024:{n:'EDM Festival',src:'img/tickets/g024.jpg',pos:'55% 40%',pts:2},
+ g032:{n:'Penalty Kick',src:'img/tickets/g032.jpg',pos:'15% 40%',pts:2},
+ g026:{n:'Jazz After Hours',src:'img/tickets/g026.jpg',pos:'45% 40%',pts:1}
+};
+const REG=Object.keys(SYM).filter(k=>SYM[k].pts);
+const ALLS=Object.keys(SYM);
+const GRANDS=['f1','cove'];
+const tierSym={major:'g001',minor:'g038',mini:'g037'};
+const MULTS=[[1,'g026'],[2,'g022'],[3,'g029'],[5,'g040'],[10,'f1']];
+const MULTW=[40,30,15,10,5];
+const R=4,ROWS=3;
+const TAGS=Object.fromEntries(TICKETS.map(t=>['g'+t.g,t.t]));
+const potsKey='pots';
+let pots=store.get(potsKey,{...CONFIG.slot.seed});
+function renderPots(flash){$('#pots').innerHTML=[['grand','Grand','Free print'],['major','Major',Math.floor(pots.major)+' pts'],['minor','Minor',Math.floor(pots.minor)+' pts'],['mini','Mini',Math.floor(pots.mini)+' pts']]
+  .map(([k,l,v])=>`<div class="pot ${k}${flash===k?' flash':''}"><small>${l}</small><b>${v}</b></div>`).join('')}
+renderPots();
+api('/pots').then(r=>{if(r&&r.pots){pots=r.pots;renderPots()}}).catch(()=>{});
+const symHTML=(k,i)=>{const s=SYM[k];return `<div class="sym" data-k="${k}"><div class="cd ${s.tier||''}"><div class="ph" style="--img:url('${s.src}');--pos:${s.pos};--sd:${((i||0)%7)*.45}s"></div><em>${esc(s.n)}</em></div></div>`};
+const reelsEl=$('#reels');const strips=[];let grid=[];
+const pick=a=>a[rnd(a.length)];
+const fillerSym=()=>Math.random()<.08?pick(GRANDS):Math.random()<.12?pick(['g001','g038','g037']):pick(REG);
+for(let r=0;r<R;r++){const reel=document.createElement('div');reel.className='reel';const st=document.createElement('div');st.className='strip';reel.append(st);reelsEl.append(reel);strips.push(st);grid.push([pick(REG),pick(REG),pick(REG)])}
+function drawGrid(){strips.forEach((s,r)=>{s.innerHTML=grid[r].map((k,i)=>symHTML(k,r*3+i)).join('')})}
+drawGrid();
+function setCell(){const w=reelsEl.clientWidth/R;reelsEl.style.setProperty('--cell',Math.round(Math.min(132,Math.max(64,w*1.18)))+'px')}
+setCell();addEventListener('resize',setCell);
+const rowWins=row=>{const a=grid.map(c=>c[row]);if(a.every(k=>GRANDS.includes(k)))return 'grand';return a.every(k=>k===a[0])?a[0]:null};
+// build the grid that shows a given outcome; other rows never line up by accident
+function buildGrid(o){
+  const g=Array.from({length:R},()=>Array.from({length:ROWS},fillerSym));
+  const row=o.row??1;
+  for(let rr=0;rr<ROWS;rr++){if(o.kind!=='miss'&&rr===row)continue;
+    const line=()=>{const a=g.map(c=>c[rr]);return a.every(k=>GRANDS.includes(k))||a.every(k=>k===a[0])};
+    while(line())g[rnd(R)][rr]=pick(REG)}
+  if(o.kind==='grand'){const mix=[0,1,2,3].map(()=>pick(GRANDS));if(!mix.includes('f1'))mix[rnd(4)]='f1';if(!mix.includes('cove')){let i;do{i=rnd(4)}while(mix[i]==='f1'&&mix.filter(x=>x==='f1').length===1);mix[i]='cove'}mix.forEach((k,r)=>g[r][row]=k)}
+  else if(o.kind!=='miss'){const k=o.kind==='line'?o.sym:tierSym[o.kind];for(let r=0;r<R;r++)g[r][row]=k}
+  return g}
+// outcome odds. The live site asks the server, which uses the same table.
+function localOutcome(){const O=CONFIG.slot.odds,x=Math.random();let a=0;
+  for(const k of ['grand','major','minor','mini']){a+=1/O[k];if(x<a)return {kind:k,row:rnd(ROWS)}}
+  if(x<a+O.line){const sym=pick(REG);let m=rnd(MULTW.reduce((s,w)=>s+w,0)),mi=0;while(m>=MULTW[mi]){m-=MULTW[mi];mi++}return {kind:'line',sym,row:rnd(ROWS),mult:MULTS[mi][0],base:SYM[sym].pts}}
+  return {kind:'miss'}}
+let busy=false,live=null,auto=false;
+async function getOutcome(){try{const r=await api('/play',{});live=true;if(r.pots)pots=r.pots;return r}catch(err){if(err.status===429)throw err;live=false;
+  const c=CONFIG.slot.grow;pots.major+=c.major;pots.minor+=c.minor;pots.mini+=c.mini;store.set(potsKey,pots);return localOutcome()}}
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+async function spin(){
+  if(busy)return;if(!playsLeft()){stopAuto();$('#jres').textContent='That’s today’s free spins. Come back tomorrow for more.';return}
+  busy=true;$('#playBtn').disabled=true;$('#winAmt').textContent='—';$('#jres').textContent='Spinning...';document.querySelectorAll('.sym.hit').forEach(e=>e.classList.remove('hit'));buzz([15,25,15]);
+  let o;try{o=await getOutcome()}catch(err){busy=false;plays=CONFIG.freePlays;store.set(playsKey(),plays);updPlays();stopAuto();$('#jres').textContent='That’s today’s free spins. Come back tomorrow for more.';return}
+  plays=typeof o.left==='number'?CONFIG.freePlays-o.left:plays+1;store.set(playsKey(),plays);updPlays();renderPots();
+  const target=buildGrid(o),cell=parseFloat(getComputedStyle(reelsEl).getPropertyValue('--cell'));
+  const dur=1.5,gap=.32,filler=14;
+  strips.forEach((s,r)=>{const seq=[...grid[r],...Array.from({length:filler+r*3},fillerSym),...target[r]];
+    s.innerHTML=seq.map((k,i)=>symHTML(k,i)).join('');s.style.transition='none';s.style.transform='translateY(0)';void s.offsetHeight;
+    const d=reduce?0:dur+r*gap;s.classList.add('blur');s.style.transition=reduce?'none':`transform ${d}s cubic-bezier(.2,.85,.25,1.04)`;s.style.transform=`translateY(${-(seq.length-ROWS)*cell}px)`;
+    setTimeout(()=>{s.classList.remove('blur');buzz(10)},reduce?0:d*1000-120)});
+  await wait((dur+(R-1)*gap)*1000+150);
+  grid=target;strips.forEach((s,r)=>{s.style.transition='none';s.style.transform='translateY(0)';s.innerHTML=grid[r].map((k,i)=>symHTML(k,r*3+i)).join('');[...s.children].forEach((e,i)=>{e.style.setProperty('--ld',(r*.08+i*.03)+'s');e.classList.add('land')})});
+  let won=null;for(let row=0;row<ROWS;row++){const w=rowWins(row);if(w){won={row,w};break}}
+  if(!won){const k=grid[rnd(R)][1];$('#jres').innerHTML=`<i>${esc(TAGS[k]||'So close.')}</i> No line this time.`}
+  else{strips.forEach(s=>s.children[won.row].classList.add('hit'));const rc=reelsEl.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,o.kind==='line'?70:150);buzz([40,40,40,40,120]);
+    if(o.kind==='grand'){S.wallet.vouchers++;save('wallet');renderWallet();stopAuto();showBig('Grand jackpot','Free print','Four F1 Driver and Alfinito’s Cove cards. A free-print voucher is in your wallet. Pick any design in the Millionaire Market.',true)}
+    else if(o.kind!=='line'){const amt=Math.floor(o.prize??pots[o.kind]);if(o.prize==null){pots[o.kind]=CONFIG.slot.seed[o.kind];store.set(potsKey,pots)}renderPots(o.kind);S.wallet.points+=amt;save('wallet');renderWallet();stopAuto();
+      $('#winAmt').textContent=amt+' pts';showBig(o.kind[0].toUpperCase()+o.kind.slice(1)+' jackpot',amt+' promo points','Four '+SYM[tierSym[o.kind]].n+' cards. The points are in your wallet for the Millionaire Market.')}
+    else{stopAuto();await multiplier(o)}}
+  if(live===false)$('#jres').insertAdjacentHTML('beforeend','<br><span class="muted small">Practice spin in this preview. Prizes are tracked for real on the live site.</span>');
+  busy=false;updPlays();renderScreens();
+  if(auto&&playsLeft())setTimeout(spin,900);else if(auto)stopAuto();
+}
+async function multiplier(o){
+  const base=o.base??SYM[o.sym].pts,target=MULTS.findIndex(m=>m[0]===o.mult);
+  $('#jres').innerHTML=`<b>Four ${esc(SYM[o.sym].n)} cards!</b> ${base} points. Multiplier round...`;
+  showBig('Multiplier',`${base} pts`,'The highlight stops on a card. That card sets your multiplier.',false,`<div class="mults">${MULTS.map(([m,k],i)=>`<div class="cd ${SYM[k].tier||''}" data-i="${i}"><div class="ph" style="--img:url('${SYM[k].src}');--pos:${SYM[k].pos}"></div><em>&times;${m}</em></div>`).join('')}</div>`,true);
+  const cards=[...document.querySelectorAll('#bigBody .mults .cd')];let i=0;const steps=MULTS.length*3+target;
+  for(let s=0;s<=steps;s++){cards.forEach(c=>c.classList.remove('on'));cards[i].classList.add('on');buzz(6);if(s<steps){await wait(70+s*s*.8);i=(i+1)%MULTS.length}}
+  const total=base*o.mult;$('#winAmt').textContent=total+' pts';
+  $('#bigBody').innerHTML=`<h3 id="bigT">&times;${o.mult} multiplier</h3><div class="amt">${total} promo points</div><p class="muted">Take the points for the Millionaire Market, or swap them for a membership perk.</p><div style="display:grid;gap:8px"><button class="btn go" data-prize="points">Take ${total} promo points</button><button class="btn glass" data-prize="perk">${esc(CONFIG.perk)} instead</button></div>`;
+  await new Promise(res=>{$('#bigBody').onclick=e=>{const b=e.target.closest('[data-prize]');if(!b)return;if(b.dataset.prize==='points'){S.wallet.points+=total;toast(`+${total} promo points added to your wallet`)}else{S.wallet.perks.push({perk:CONFIG.perk,at:today()});toast('Perk saved to your account')}save('wallet');renderWallet();closeBig();res()}});
+  $('#jres').innerHTML=`<b>Four ${esc(SYM[o.sym].n)} cards &times;${o.mult}</b> = ${total} points.`;
+}
+function showBig(h,amt,msg,gold,extra='',noBtns){$('#bigBody').onclick=null;$('#bigBody').innerHTML=`<h3 id="bigT">${esc(h)}</h3><div class="amt">${esc(amt)}</div>${extra}<p class="muted">${esc(msg)}</p>${noBtns?'':`<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn go" data-goto="market" id="bigShop">Go to the Millionaire Market</button><button class="btn" id="bigClose">Keep playing</button></div>`}`;
+  $('#big').classList.add('on');if(!noBtns){$('#bigClose').onclick=closeBig;$('#bigShop').addEventListener('click',closeBig);$('#bigClose').focus()}}
+function closeBig(){$('#big').classList.remove('on')}
+const closeMega=closeBig;
+function updPlays(){$('#playsLeft').textContent=playsLeft();$('#playBtn').disabled=busy||!playsLeft()}
+function stopAuto(){auto=false;$('#autoBtn').setAttribute('aria-pressed','false')}
+$('#playBtn').onclick=spin;
+$('#autoBtn').onclick=e=>{auto=!auto;e.currentTarget.setAttribute('aria-pressed',auto);if(auto&&!busy)spin()};
+updPlays();
+const O=CONFIG.slot.odds;
+$('#paytbl').innerHTML=[['f1','Grand: four F1 Driver / Alfinito’s Cove, any mix','Free print'],['g001','Major jackpot','Progressive points'],['g038','Minor jackpot','Progressive points'],['g037','Mini jackpot','Progressive points'],...REG.map(k=>[k,'Four '+SYM[k].n,SYM[k].pts+' pts × multiplier'])]
+ .map(([k,a,b])=>`<div class="pay"><i style="--img:url('${SYM[k].src}');--pos:${SYM[k].pos}"></i><div><b>${esc(a)}</b><span class="muted">${esc(b)}</span></div></div>`).join('');
+$('#oddsLine').textContent=`Odds per spin: Grand 1 in ${O.grand.toLocaleString()}, Major 1 in ${O.major.toLocaleString()}, Minor 1 in ${O.minor}, Mini 1 in ${O.mini}, any line win about ${(O.line*100).toFixed(0)}%. Multiplier: ×1 40%, ×2 30%, ×3 15%, ×5 10%, ×10 5%.`;
+$('#rulesBtn').onclick=()=>sheet(`<h3 id="sheetTitle">Jackpot rules</h3><ul class="muted" style="padding-left:18px;margin:0 0 12px">
+<li>Free to play: ${CONFIG.freePlays} spins a day for everyone. No purchase necessary.</li><li>Buying Dbucks or a membership doesn't give extra spins or better odds.</li>
+<li>Four matching cards side by side on any row wins. Line wins go to the multiplier round, then you pick promo points or ${esc(CONFIG.perk)}.</li>
+<li>Four F1 Driver and Alfinito's Cove cards, in any mix, wins the Grand: a free print. Odds are 1 in ${O.grand.toLocaleString()} spins.</li>
+<li>Major, Minor and Mini are progressive: they grow with every spin by every player and reset after a win.</li>
+<li>No cash prizes. Points, perks and vouchers have no cash value and can't be transferred.</li><li>18+ where required. Full official rules are coming before prizes go live.</li></ul><button class="btn" data-close style="width:100%">Got it</button>`);
+// coin burst, from the slot-machine-boy repo
+const fx=$('#fx'),fc=fx.getContext('2d');let parts=[],fxOn=false;
+function fxFit(){fx.width=innerWidth;fx.height=innerHeight}fxFit();addEventListener('resize',fxFit);
+function burst(x,y,n=40,cols=['#ffe58a','#e9c46a','#fff','#ff6f59','#5bd4ef']){if(reduce)return;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=3+Math.random()*7;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,r:2+Math.random()*4,c:cols[i%cols.length],life:1,rot:Math.random()*6,coin:Math.random()<.5})}
+  if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
+function fxLoop(){fc.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.life>0);
+  parts.forEach(p=>{p.vy+=.28;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.life-=.012;p.rot+=.2;fc.save();fc.globalAlpha=Math.max(p.life,0);fc.translate(p.x,p.y);fc.rotate(p.rot);fc.fillStyle=p.c;
+    if(p.coin){fc.scale(1,Math.abs(Math.sin(p.rot)));fc.beginPath();fc.arc(0,0,p.r,0,7);fc.fill()}else{fc.fillRect(-p.r,-p.r,p.r*2,p.r*2)}fc.restore()});
+  if(parts.length)requestAnimationFrame(fxLoop);else{fxOn=false;fc.clearRect(0,0,fx.width,fx.height)}}
 
 /* ---------- creator ---------- */
 function renderStats(){
@@ -623,13 +964,14 @@ $('#bffList').addEventListener('click',e=>{const u=e.target.closest('[data-up]')
 $('#meName').value=S.me;
 $('#meName').addEventListener('input',e=>{S.me=e.target.value;save('me');renderStats()});
 $('#sCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
-function renderFee(){const p=Math.max(0,+$('#sPrice').value||0),f=fee(p);$('#feeBox').innerHTML=`<div><span>Buyer pays</span><b>${money(p)}</b></div><div><span>Tech Sesh fee ${p>CONFIG.feeOver?'(3%)':'(none at $1 or less)'}</span><b>$${f.toFixed(2)}</b></div><div><span>You keep</span><b>$${(p-f).toFixed(2)}</b></div>`}
+$('label[for=sPrice]').textContent='Price (Dbucks, 1 = $1)';
+function renderFee(){const p=Math.max(0,+$('#sPrice').value||0),f=fee(p);$('#feeBox').innerHTML=`<div><span>Buyer pays</span><b>${db(p)}</b></div><div><span>Tech Sesh fee ${p>CONFIG.feeOver?'(3%)':'(none at 1 Dbuck or less)'}</span><b>${f.toFixed(2)}</b></div><div><span>You keep</span><b>${(p-f).toFixed(2)} Dbucks</b></div>`}
 $('#sPrice').addEventListener('input',renderFee);
-function renderShelf(){$('#shelf').innerHTML=S.mine.length?S.mine.map(i=>`<li><span>${esc(i.t)} <span class="tag">${esc(i.file||'')}</span></span><b>${money(i.p)}</b></li>`).join(''):'<li class="muted small">Nothing listed yet.</li>'}
+function renderShelf(){$('#shelf').innerHTML=S.mine.length?S.mine.map(i=>`<li><span>${esc(i.t)} <span class="tag">${esc(i.file||'')}</span></span><b>${db(i.p)}</b></li>`).join(''):'<li class="muted small">Nothing listed yet.</li>'}
 $('#sellForm').addEventListener('submit',e=>{e.preventDefault();const file=$('#sFile').files[0];const t=$('#sTitle').value.trim();if(!file||!t)return;
   const p=Math.round(Math.max(0,+$('#sPrice').value||0)*100)/100;
   S.mine.unshift({id:'m'+Date.now(),t,c:$('#sCat').value,p,by:myName(),file:file.name});save('mine');
-  renderShelf();renderMarket();renderScreens();$('#sellForm').reset();renderFee();toast('Listed in the print market')});
+  renderShelf();renderMarket();renderScreens();$('#sellForm').reset();renderFee();toast('Listed in the Millionaire Market')});
 
 /* ---------- card vault ---------- */
 let cardData='';
@@ -654,7 +996,7 @@ $('#scanBtn').addEventListener('click',async()=>{
     S.cards.unshift({img:'',name:'Saved card',grade:'',notes:'Grading runs on the live site'});
     $('#scanMsg').textContent=err.status===429?'Daily scan limit reached. Credits refunded.':'Grading runs on the live site, so your credits were refunded. The card is saved to your vault.';
   }
-  S.cards[0].img=thumb;cardsSave();renderVault();renderScreens();$('#scanBtn').disabled=false;
+  S.cards[0].img=thumb;cardsSave();renderVault();$('#scanBtn').disabled=false;
 });
 
 /* ---------- D-BOT ---------- */
@@ -668,17 +1010,18 @@ $('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 $('#left').textContent=leftMsgs();
 $('#chatForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('#chatIn').value.trim();if(!t)return;
   if(!leftMsgs()){addMsg('assistant','That is today\'s free messages used up. Members get more each day, see Plans. You can also message Dillon directly from the Founder room.');return}
-  $('#chatIn').value='';addMsg('user',t);chat.push({role:'user',content:t});const wait=addMsg('assistant','...');
-  try{const r=await api('/dbot',{messages:chat.slice(-12)});wait.textContent=r.reply;chat.push({role:'assistant',content:r.reply});used.n=CONFIG.freeMessages-(typeof r.remaining==='number'?r.remaining:leftMsgs()-1)}
-  catch(err){chat.pop();if(err.status===429){used.n=CONFIG.freeMessages;wait.textContent='That is today\'s free messages used up. Members get more each day.'}else wait.textContent='I am offline in this preview. On the live site I answer for real. Meanwhile, the Founder room reaches Dillon directly.'}
+  $('#chatIn').value='';addMsg('user',t);chat.push({role:'user',content:t});const w=addMsg('assistant','...');
+  try{const r=await api('/dbot',{messages:chat.slice(-12)});w.textContent=r.reply;chat.push({role:'assistant',content:r.reply});used.n=CONFIG.freeMessages-(typeof r.remaining==='number'?r.remaining:leftMsgs()-1)}
+  catch(err){chat.pop();if(err.status===429){used.n=CONFIG.freeMessages;w.textContent='That is today\'s free messages used up. Members get more each day.'}else w.textContent='I am offline in this preview. On the live site I answer for real. Meanwhile, the Founder room reaches Dillon directly.'}
   store.set('used',used);$('#left').textContent=leftMsgs();
 });
 
 /* ---------- founder ---------- */
-$('#fLinks').innerHTML=[['SoCleanSocial','https://socleansocial.com'],['MEGO SHOW','https://megoshow.com']].map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')+'<a href="#" data-link="skoolUrl">DJ AI Skool</a>';
-const VIDS=['DJ AI Skool: the 15-minute startup farm','F1 sessions','AI architect breakdowns','Behind the Tech Sesh build'];
-$('#vids').innerHTML=VIDS.map(v=>`<div class="vid" oncontextmenu="return false"><span class="lock">Members only</span><b>${esc(v)}</b><div class="vb"><button data-link="skoolUrl" style="background:var(--ivory);color:#061217">Watch in Skool</button><button data-link="checkoutUrl" style="background:var(--coral);color:#1b0b06">Unlock</button></div></div>`).join('');
+$('#fLinks').innerHTML=[['SoCleanSocial','https://socleansocial.com'],['DJ AI Skool','https://www.skool.com/dj-ai-skool-9299/about'],['MEGO SHOW','https://megoshow.com']].map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
+const VIDS=[['DJ AI Skool, Tape One: The AI Architect','img/founder-desk.jpg'],['MEGOSHOW News Desk: Formula 1 and business headlines','img/newsdesk.jpg'],['The AI Architect classroom','img/ai-architect.jpg'],['Behind the Tech Sesh build','img/lobby-loop.jpg']];
+$('#vids').innerHTML=VIDS.map(([v,img])=>`<div class="vid" style="background-image:url('${img}')" oncontextmenu="return false"><span class="lock">Members only</span><b>${esc(v)}</b><div class="vb"><button data-link="skoolUrl" style="background:var(--ivory);color:#061217">Watch in Skool</button><button data-goto="plans" style="background:var(--coral);color:#1b0b06">Unlock</button></div></div>`).join('');
 $('#classPrice').textContent='$'+CONFIG.classPrice;$('#classMins').textContent=CONFIG.classMinutes;
+document.querySelectorAll('#founder img').forEach(i=>i.addEventListener('contextmenu',e=>e.preventDefault()));
 const draft=store.get('draft',{});['cName','cEmail','cMsg'].forEach(id=>{const el=$('#'+id);el.value=draft[id]||'';el.addEventListener('input',()=>{draft[id]=el.value;store.set('draft',draft)})});
 $('#contactForm').addEventListener('submit',async e=>{e.preventDefault();const st=$('#cStatus');st.textContent='Sending...';
   try{await api('/contact',{name:$('#cName').value.trim(),email:$('#cEmail').value.trim(),message:$('#cMsg').value.trim()});st.textContent='Sent. Dillon will reply to your email personally.';$('#cMsg').value='';draft.cMsg='';store.set('draft',draft)}
@@ -686,17 +1029,17 @@ $('#contactForm').addEventListener('submit',async e=>{e.preventDefault();const s
 
 /* ---------- plans ---------- */
 $('#planGrid').innerHTML=[
- {h:'Tech Sesh membership',big:'$'+CONFIG.sitePrice.toFixed(2)+'/mo',hl:1,l:['First month free','More D-BOT messages every day','Post, follow, sell and keep your card vault','Members-only founder videos'],b:['Join Tech Sesh','checkoutUrl','go']},
- {h:'DJ AI Skool',big:'$'+CONFIG.classPrice+' class',l:[CONFIG.classMinutes+'-minute classes','Separate subscription, on Skool','Low-budget startup and AI how-tos'],b:['Go to Skool','skoolUrl','glass']},
- {h:'1-on-1 sit-down',big:'30 min',l:['Private AI architect coaching with Dillon','How chatbots try to please you, and how to stay in charge','Price shown when you book'],b:['Book a time','coachingUrl','glass']},
- {h:'Creators',big:'3% fee',l:['Free to list','3% service fee only on sales over $1','You keep 97%, and 100% of sales at $1 or less'],b:['Open your shelf',null,'']},
- {h:'Free to try',big:'$0',l:[CONFIG.freeMessages+' D-BOT messages a day',CONFIG.startCredits+' card vault credits to start','Browse and download free prints'],b:['Talk to D-BOT',null,'']}
-].map(p=>`<div class="card plan${p.hl?' hl':''}"><h3 style="margin:0">${p.h}</h3><span class="big">${p.big}</span><ul>${p.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
- <button class="btn ${p.b[2]}" ${p.b[1]?`data-link="${p.b[1]}"`:`data-goto="${p.h==='Creators'?'creator':'dbot'}"`}>${p.b[0]}</button></div>`).join('');
+ {cls:'',h:'Free',big:'$0',l:[CONFIG.freeMessages+' D-BOT messages a day',CONFIG.freePlays+' free Jackpot plays a day',CONFIG.startCredits+' card vault credits to start','Browse, post, follow and download free designs'],b:['Talk to D-BOT','dbot',1]},
+ ...CONFIG.tiers.map((t,i)=>({cls:t.id,h:t.name,big:`$${t.price.toFixed(2)}<small>/week</small>`,l:['7 days free, then billed weekly','Full perks list coming soon'],b:[`Start ${t.name}`,`tiers.${i}.url`,0]})),
+ {cls:'',h:'DJ AI Skool',big:'$'+CONFIG.classPrice+'<small> one-time</small>',l:['Under-15-minute crash course video','Copy-and-paste prompts and software links','Free community on Skool','Separate from Tech Sesh memberships'],b:['Go to Skool','skoolUrl',0]},
+ {cls:'',h:'Creators',big:'3%<small> fee</small>',l:['Free to list in the Millionaire Market','3% service fee only on sales over 1 Dbuck','You keep 97%, and 100% at 1 Dbuck or less'],b:['Open your shelf','creator',1]}
+].map(p=>`<div class="card plan ${p.cls}"><h3 style="margin:0">${p.h}</h3><span class="big">${p.big}</span><ul>${p.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <button class="btn ${p.cls==='diamond'?'go':p.cls?'glass':''}" ${p.b[2]?`data-goto="${p.b[1]}"`:`data-link="${p.b[1]}"`}>${p.b[0]}</button></div>`).join('');
 
 /* ---------- start ---------- */
-renderStories();renderPosts();renderMarket();renderStats();renderBff();renderFee();renderShelf();renderVault();renderScreens();
+renderStories();renderPosts();renderWallet();renderMarket();renderStats();renderBff();renderFee();renderShelf();renderVault();renderScreens();
 requestAnimationFrame(()=>{fromHash();turn()});
+addEventListener('load',()=>{fromHash();turn()});
 }
 </script>
 </body>

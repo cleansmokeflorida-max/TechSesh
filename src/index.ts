@@ -6,6 +6,9 @@
  *   POST /api/contact   personal message to Dillon, stored in KV
  *   GET  /api/messages  Dillon's inbox (needs ADMIN_TOKEN)
  *   GET  /api/feed      latest Hackaday headlines for the live ticker
+ *   POST /api/play      one free Jackpot spin, decided on the server
+ *   GET  /api/pots      current progressive jackpot values
+ *   GET  /api/claims    prize claims to fulfil (needs ADMIN_TOKEN)
  */
 import Anthropic from "@anthropic-ai/sdk";
 
@@ -18,6 +21,7 @@ interface Env {
   FREE_MESSAGES_PER_DAY: string;
   FREE_SCANS_PER_DAY: string;
   CONTACTS_PER_DAY: string;
+  FREE_PLAYS_PER_DAY: string;
 }
 
 type Role = "user" | "assistant";
@@ -34,10 +38,23 @@ interface StoredMessage {
   country: string | null;
 }
 
+// ---- Jackpot table: keep in step with CONFIG.slot in public/index.html ----
+const ODDS = { grand: 5000, major: 1000, minor: 250, mini: 80, line: 0.22 };
+const SEED = { major: 250, minor: 50, mini: 10 };
+const GROW = { major: 0.1, minor: 0.05, mini: 0.02 };
+const LINE_SYMBOLS: Record<string, number> = { g041: 5, g040: 4, g029: 3, g028: 3, g022: 2, g024: 2, g032: 2, g026: 1 };
+const MULTS: [number, number][] = [[1, 40], [2, 30], [3, 15], [5, 10], [10, 5]];
+type Pots = { major: number; minor: number; mini: number };
+
 const MAX_BODY_BYTES = 6_000_000; // card photos arrive as base64 data URLs
 const DAY_SECONDS = 86_400;
 
 const DBOT_SYSTEM = `You are D-BOT, the AI helper on Tech Sesh, the tech page of SoCleanSocial, founded by Dillon Jaager Alfinito ("The Architect").
+Site facts you can share:
+- Memberships: Premium $5.99/week, Elite $14.99/week, Diamond $25.99/week. The first 7 days are free; billing starts on day 7. The full perks list is coming soon, so don't invent perks.
+- Dbucks: store credit for the Millionaire Market, 1 Dbuck = $1. The first Dbucks purchase comes with 100 bonus Dbucks. No cash value, no withdrawals.
+- Jackpot: a free 4-reel card slot with free spins every day and no purchase needed. Four matching cards in a row wins promo points through a multiplier round, or a membership perk. Major, Minor and Mini are progressive point jackpots. Four F1 Driver and Alfinito's Cove cards wins the Grand: a free print, about 1 in 5,000 spins. No cash prizes, ever. Buying things never adds spins or improves odds.
+- DJ AI Skool: a free Skool community plus a $65 one-time crash course (an under-15-minute video, copy-and-paste prompts, software links, step-by-step setup; software costs separate; no income guaranteed).
 You help with: 3D printing (printers, materials, slicing, fixing failed prints), buying and selling prints on the Tech Sesh market (creators keep 97%; a 3% service fee applies only to sales over $1), sports cards and the card vault, DJ AI Skool, and using AI wisely in daily life.
 How you talk: short, warm, direct, a little street-smart, never corporate. Plain words. Use short paragraphs, not walls of text.
 Be honest: you are an AI, say so if asked. Do not flatter. If the user is wrong, say so kindly and explain. If you are unsure, say that. Never invent prices, links, grades or facts about Dillon.
@@ -234,6 +251,79 @@ function decode(s: string): string {
     .trim();
 }
 
+/** Uniform random number in [0, 1) from the crypto RNG. */
+function rand(): number {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return a[0] / 2 ** 32;
+}
+
+async function readPots(env: Env): Promise<Pots> {
+  return (await env.DBOT_KV.get<Pots>("pots", "json")) ?? { ...SEED };
+}
+
+/**
+ * One free spin. The server picks the outcome so prizes can't be faked in the browser.
+ * Progressive pots live in KV, which is eventually consistent: fine for promo points.
+ * Move them to a Durable Object if the pots ever need to be exact.
+ */
+async function handlePlay(request: Request, env: Env): Promise<Response> {
+  if (request.method !== "POST") throw new HttpError(405, "Use POST");
+  const left = await useQuota(env, request, "play", Number(env.FREE_PLAYS_PER_DAY || 5));
+  const pots = await readPots(env);
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  pots.major = r2(pots.major + GROW.major);
+  pots.minor = r2(pots.minor + GROW.minor);
+  pots.mini = r2(pots.mini + GROW.mini);
+
+  const row = Math.floor(rand() * 3);
+  const x = rand();
+  let acc = 0;
+  let result: Record<string, unknown> = { kind: "miss" };
+  for (const kind of ["grand", "major", "minor", "mini"] as const) {
+    acc += 1 / ODDS[kind];
+    if (x < acc) {
+      if (kind === "grand") {
+        result = { kind, row, prize: "free print" };
+      } else {
+        const prize = Math.floor(pots[kind]);
+        pots[kind] = SEED[kind];
+        result = { kind, row, prize };
+      }
+      break;
+    }
+  }
+  if (result.kind === "miss" && x < acc + ODDS.line) {
+    const syms = Object.keys(LINE_SYMBOLS);
+    const sym = syms[Math.floor(rand() * syms.length)];
+    let m = rand() * 100;
+    let mult = 1;
+    for (const [value, weight] of MULTS) {
+      if (m < weight) { mult = value; break; }
+      m -= weight;
+    }
+    result = { kind: "line", row, sym, mult, base: LINE_SYMBOLS[sym], prize: LINE_SYMBOLS[sym] * mult };
+  }
+  await env.DBOT_KV.put("pots", JSON.stringify(pots));
+
+  let claim: string | null = null;
+  if (result.kind !== "miss") {
+    claim = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+    await env.DBOT_KV.put(`claim:${claim}`, JSON.stringify({ ...result, claim, at: new Date().toISOString() }), {
+      expirationTtl: DAY_SECONDS * 90,
+    });
+  }
+  return json({ ...result, claim, left, pots });
+}
+
+async function handleClaims(request: Request, env: Env): Promise<Response> {
+  const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!safeEqual(token, env.ADMIN_TOKEN || "")) throw new HttpError(401, "Not allowed");
+  const list = await env.DBOT_KV.list({ prefix: "claim:", limit: 200 });
+  const items = await Promise.all(list.keys.map((k) => env.DBOT_KV.get(k.name, "json")));
+  return json({ claims: items.filter(Boolean).reverse(), more: !list.list_complete });
+}
+
 async function handleFeed(): Promise<Response> {
   const res = await fetch("https://hackaday.com/feed/", {
     headers: { "user-agent": "TechSesh/1.0 (+https://socleansocial.com)" },
@@ -267,6 +357,12 @@ export default {
           return await handleInbox(request, env);
         case "/api/feed":
           return await handleFeed();
+        case "/api/play":
+          return await handlePlay(request, env);
+        case "/api/pots":
+          return json({ pots: await readPots(env) });
+        case "/api/claims":
+          return await handleClaims(request, env);
         default:
           return json({ error: "Not found" }, 404);
       }
