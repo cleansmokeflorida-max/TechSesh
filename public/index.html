@@ -305,6 +305,15 @@ label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
 .cd.major{--chrome:linear-gradient(135deg,#ffd0c7,#d4122d 35%,#ffe1d9 55%,#8b0a1c 80%,#ffd0c7)}
 .cd.minor{--chrome:linear-gradient(135deg,#f1d9ff,#8a2be2 35%,#f4e6ff 55%,#4b1386 80%,#f1d9ff)}
 .cd.mini{--chrome:linear-gradient(135deg,#dff8ff,#1f8fbf 35%,#e9fbff 55%,#0b4a66 80%,#dff8ff)}
+.reel .tall{position:absolute;inset:4px;z-index:2;border-radius:12px;padding:4px;background:linear-gradient(135deg,#fff3c4,#b8862b 22%,#ffe7a1 45%,#8a5a0a 70%,#ffeaa8);box-shadow:0 0 18px rgba(233,196,106,.7),inset 0 0 0 1px #fff6d6;animation:grow .6s cubic-bezier(.2,.9,.3,1.15) both}
+.reel .tall .ph{height:100%;border-radius:9px;background:#05080c var(--img) var(--pos,50% 50%)/cover no-repeat;position:relative;overflow:hidden}
+.reel .tall .ph::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(90,40,140,.55));mix-blend-mode:multiply}
+.reel .tall .ph::after{content:"";position:absolute;inset:-30% -60%;background:linear-gradient(170deg,transparent 42%,rgba(255,246,214,.75) 50%,transparent 58%);animation:tallsheen 2.2s ease-in-out infinite}
+@keyframes tallsheen{from{transform:translateY(-60%)}to{transform:translateY(60%)}}
+.reel .tall em{position:absolute;left:6px;right:6px;bottom:10px;z-index:1;text-align:center;font:700 clamp(9px,1.9vw,13px)/1.1 Unbounded,sans-serif;font-style:normal;color:#ffe7a1;text-shadow:0 1px 4px #000}
+.reel .tall.hit{animation:grow .6s both,tallhit .7s ease-in-out .6s infinite alternate}
+@keyframes grow{from{clip-path:inset(var(--t) 0 var(--b) 0 round 12px);filter:brightness(2.2)}to{clip-path:inset(0 0 0 0 round 12px);filter:brightness(1)}}
+@keyframes tallhit{to{box-shadow:0 0 34px rgba(255,231,161,.95),inset 0 0 0 1px #fff6d6;filter:brightness(1.15)}}
 .sym.land{animation:land .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--ld,0s)}
 @keyframes land{from{transform:translateY(-10px)}}
 .sym.hit .cd{animation:hitp .6s ease-in-out infinite alternate;box-shadow:0 0 0 2px #fff,0 0 22px var(--gold)}
@@ -865,6 +874,8 @@ function buildGrid(o){
   for(let rr=0;rr<ROWS;rr++){if(o.kind!=='miss'&&rr===row)continue;
     const line=()=>{const a=g.map(c=>c[rr]);return a.every(k=>GRANDS.includes(k))||a.every(k=>k===a[0])};
     while(line())g[rnd(R)][rr]=pick(REG)}
+  if(o.kind!=='miss'&&o.kind!=='grand')g.forEach(c=>c.forEach((k,i)=>{if(GRANDS.includes(k))c[i]=pick(REG)}));
+  if(o.kind==='miss'){const gr=g.map((c,r)=>c.some(k=>GRANDS.includes(k))?r:-1).filter(r=>r>=0);if(gr.length>=R){const r=pick(gr);g[r]=g[r].map(k=>GRANDS.includes(k)?pick(REG):k)}}
   if(o.kind==='grand'){const mix=[0,1,2,3].map(()=>pick(GRANDS));if(!mix.includes('f1'))mix[rnd(4)]='f1';if(!mix.includes('cove')){let i;do{i=rnd(4)}while(mix[i]==='f1'&&mix.filter(x=>x==='f1').length===1);mix[i]='cove'}mix.forEach((k,r)=>g[r][row]=k)}
   else if(o.kind!=='miss'){const k=o.kind==='line'?o.sym:tierSym[o.kind];for(let r=0;r<R;r++)g[r][row]=k}
   return g}
@@ -879,7 +890,7 @@ async function getOutcome(){try{const r=await api('/play',{});live=true;if(r.pot
 const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
 async function spin(){
   if(busy)return;if(!playsLeft()){stopAuto();$('#jres').textContent='That’s today’s free spins. Come back tomorrow for more.';return}
-  busy=true;$('#playBtn').disabled=true;$('#winAmt').textContent='—';$('#jres').textContent='Spinning...';document.querySelectorAll('.sym.hit').forEach(e=>e.classList.remove('hit'));buzz([15,25,15]);
+  busy=true;$('#playBtn').disabled=true;$('#winAmt').textContent='—';$('#jres').textContent='Spinning...';document.querySelectorAll('.sym.hit').forEach(e=>e.classList.remove('hit'));document.querySelectorAll('.reel .tall').forEach(e=>e.remove());buzz([15,25,15]);
   let o;try{o=await getOutcome()}catch(err){busy=false;plays=CONFIG.freePlays;store.set(playsKey(),plays);updPlays();stopAuto();$('#jres').textContent='That’s today’s free spins. Come back tomorrow for more.';return}
   plays=typeof o.left==='number'?CONFIG.freePlays-o.left:plays+1;store.set(playsKey(),plays);updPlays();renderPots();
   const target=buildGrid(o),cell=parseFloat(getComputedStyle(reelsEl).getPropertyValue('--cell'));
@@ -890,9 +901,10 @@ async function spin(){
     setTimeout(()=>{s.classList.remove('blur');buzz(10)},reduce?0:d*1000-120)});
   await wait((dur+(R-1)*gap)*1000+150);
   grid=target;strips.forEach((s,r)=>{s.style.transition='none';s.style.transform='translateY(0)';s.innerHTML=grid[r].map((k,i)=>symHTML(k,r*3+i)).join('');[...s.children].forEach((e,i)=>{e.style.setProperty('--ld',(r*.08+i*.03)+'s');e.classList.add('land')})});
+  await expand();
   let won=null;for(let row=0;row<ROWS;row++){const w=rowWins(row);if(w){won={row,w};break}}
   if(!won){const k=grid[rnd(R)][1];$('#jres').innerHTML=`<i>${esc(TAGS[k]||'So close.')}</i> No line this time.`}
-  else{strips.forEach(s=>s.children[won.row].classList.add('hit'));const rc=reelsEl.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,o.kind==='line'?70:150);buzz([40,40,40,40,120]);
+  else{if(o.kind==='grand')document.querySelectorAll('.reel .tall').forEach(t=>t.classList.add('hit'));else strips.forEach(s=>s.children[won.row].classList.add('hit'));const rc=reelsEl.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,o.kind==='line'?70:150);buzz([40,40,40,40,120]);
     if(o.kind==='grand'){S.wallet.vouchers++;save('wallet');renderWallet();stopAuto();showBig('Grand jackpot','Free print','Four F1 Driver and Alfinito’s Cove cards. A free-print voucher is in your wallet. Pick any design in the Millionaire Market.',true)}
     else if(o.kind!=='line'){const amt=Math.floor(o.prize??pots[o.kind]);if(o.prize==null){pots[o.kind]=CONFIG.slot.seed[o.kind];store.set(potsKey,pots)}renderPots(o.kind);S.wallet.points+=amt;save('wallet');renderWallet();stopAuto();
       $('#winAmt').textContent=amt+' pts';showBig(o.kind[0].toUpperCase()+o.kind.slice(1)+' jackpot',amt+' promo points','Four '+SYM[tierSym[o.kind]].n+' cards. The points are in your wallet for the Millionaire Market.')}
@@ -900,6 +912,13 @@ async function spin(){
   if(live===false)$('#jres').insertAdjacentHTML('beforeend','<br><span class="muted small">Practice spin in this preview. Prizes are tracked for real on the live site.</span>');
   busy=false;updPlays();renderScreens();
   if(auto&&playsLeft())setTimeout(spin,900);else if(auto)stopAuto();
+}
+// F1 Driver and Alfinito's Cove stretch to fill the whole reel, like the banana in a stacked-symbol slot
+async function expand(){
+  for(let r=0;r<R;r++){const i=grid[r].findIndex(k=>GRANDS.includes(k));if(i<0)continue;const k=grid[r][i],sy=SYM[k];
+    const t=document.createElement('div');t.className='tall';t.style.setProperty('--t',(i*33.34)+'%');t.style.setProperty('--b',((ROWS-1-i)*33.34)+'%');
+    t.innerHTML=`<div class="ph" style="--img:url('${sy.src}');--pos:${k==='cove'?'12% 50%':'52% 40%'}"></div><em>${esc(sy.n)}</em>`;
+    strips[r].parentElement.append(t);grid[r]=[k,k,k];buzz([12,30,12]);await wait(280)}
 }
 async function multiplier(o){
   const base=o.base??SYM[o.sym].pts,target=MULTS.findIndex(m=>m[0]===o.mult);
@@ -928,7 +947,7 @@ $('#oddsLine').textContent=`Odds per spin: Grand 1 in ${O.grand.toLocaleString()
 $('#rulesBtn').onclick=()=>sheet(`<h3 id="sheetTitle">Jackpot rules</h3><ul class="muted" style="padding-left:18px;margin:0 0 12px">
 <li>Free to play: ${CONFIG.freePlays} spins a day for everyone. No purchase necessary.</li><li>Buying Dbucks or a membership doesn't give extra spins or better odds.</li>
 <li>Four matching cards side by side on any row wins. Line wins go to the multiplier round, then you pick promo points or ${esc(CONFIG.perk)}.</li>
-<li>Four F1 Driver and Alfinito's Cove cards, in any mix, wins the Grand: a free print. Odds are 1 in ${O.grand.toLocaleString()} spins.</li>
+<li>F1 Driver and Alfinito's Cove cards stretch to fill their whole reel. Four full reels, in any mix, wins the Grand: a free print. Odds are 1 in ${O.grand.toLocaleString()} spins.</li>
 <li>Major, Minor and Mini are progressive: they grow with every spin by every player and reset after a win.</li>
 <li>No cash prizes. Points, perks and vouchers have no cash value and can't be transferred.</li><li>18+ where required. Full official rules are coming before prizes go live.</li></ul><button class="btn" data-close style="width:100%">Got it</button>`);
 // coin burst, from the slot-machine-boy repo
