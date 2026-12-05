@@ -5,10 +5,11 @@
   "compatibility_date": "2025-03-07",
   "compatibility_flags": ["nodejs_compat"],
   // The page lives in ./public. Only /api/* runs the Worker first.
+  // Unknown paths serve public/404.html. Rooms are hash links on the lobby (/#feed).
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
   // Free-trial counters and Dillon's inbox. Create it with:
@@ -27,6 +28,10 @@
   // Secrets (never in this file): ANTHROPIC_API_KEY, ADMIN_TOKEN
   "observability": {
     "enabled": true,
-    "head_sampling_rate": 1
+    "head_sampling_rate": 1,
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
   }
 }

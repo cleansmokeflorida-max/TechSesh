@@ -1,17 +1,17 @@
-# Tech Sesh
+# TechSesh
 
-Page two of SoCleanSocial. It's a hotel lobby built around an elongated glass fish tank, with elevators that run up to the sky and down below the floor. Swipe sideways and the room turns:
+TechSesh is its own site, the company and the lobby at techsesh.com. It is not a page of SoCleanSocial. The lobby is built around an elongated glass fish tank, with elevators that run up to the sky and down below the floor. Swipe sideways and the room turns:
 
 | Room | What it does |
 |---|---|
 | Lobby | Fish-tank hero, LED lobby screens, stories, a welcome note that sends people to message Dillon |
 | Feed | Post with a photo, like, share (copies a link), follow |
 | Millionaire Market | Every new 3D design by category, paid with Dbucks, promo points or a free-print voucher. The wallet shows all three. Your first Dbucks purchase adds 100 Dbucks on us |
-| Jackpot | A free 4-reel slot that uses your Tech$esh ticket cards in shiny chrome, over an animated ocean with F1 powerboats racing. Four in a row wins and goes to a multiplier round. Major, Minor and Mini are progressive point jackpots. Four F1 Driver and Alfinito's Cove cards wins the Grand: a free print |
+| Jackpot | The only TechSesh game. A free 4-reel card game that uses TechSesh ticket cards in shiny chrome, over an animated ocean with F1 powerboats racing. Four in a row wins and goes to a multiplier round. Major, Minor and Mini are progressive point jackpots. Four F1 Driver and Alfinito's Cove cards wins the Grand: a free print. Card Vault stays in the next room |
 | Creator | Profile with followers, likes and shares, a top 5 best friends list, and a creator block to upload a 3D file and sell it. It shows the 3% fee live |
 | Card Vault | Football mode, 100 free starter credits, photo scan and pre-grade by D-BOT, and the vault grid |
 | D-BOT | Real Claude-powered chat with a free daily trial |
-| Founder | Dillon's stage and studio photos, links, members-only videos (Tape One, News Desk), the 30-minute 1-on-1 AI architect sit-down, the $65 one-time DJ AI Skool crash course, and a personal message form |
+| Founder | Dillon's stage and studio photos, links to his other projects, members-only videos (Tape One, News Desk), the 30-minute 1-on-1 AI architect sit-down, the $65 one-time DJ AI Skool crash course, and a personal message form |
 | Plans | Premium $5.99/week, Elite $14.99/week and Diamond $25.99/week. Billing starts on day 7. Also DJ AI Skool, creator fees, the free tier, and free access for people with disabilities |
 
 A live Hackaday headline ticker runs across the top. It pauses on hover.
@@ -20,6 +20,8 @@ A live Hackaday headline ticker runs across the top. It pauses on hover.
 
 ```
 public/index.html   the whole front end (one file, no build step)
+public/404.html     page for unknown addresses
+public/favicon.svg  site icon
 public/_headers     security headers for the static site
 public/img/         photos, posters, lobby video and the ticket card art (tickets/)
 src/index.ts        Cloudflare Worker: /api/dbot, /api/grade, /api/contact, /api/messages, /api/feed,
@@ -38,7 +40,9 @@ npx wrangler secret put ADMIN_TOKEN           # any long random string, for read
 npx wrangler deploy
 ```
 
-Then go to Cloudflare dashboard → Workers → techsesh → Settings → Domains & Routes, and add `techsesh.socleansocial.com` or a route such as `socleansocial.com/techsesh*`.
+Then go to Cloudflare dashboard → Workers → techsesh → Settings → Domains & Routes, and add `techsesh.com` once that domain is registered. Do not attach this Worker to SoCleanSocial.
+
+The domain is not owned yet. Promo, Chat Lobby, News Feed, and Market are areas of this one lobby, not four sites. `AREAS` in `public/index.html` maps the hostnames `promo`, `chat`, `news`, and `market` to a starting room. That only matters when the page is actually opened on a subdomain of `techsesh.com`. Every room stays available.
 
 Local test: copy `.dev.vars.example` to `.dev.vars`, fill it in, then run `npm run dev`.
 
@@ -58,13 +62,13 @@ curl https://YOUR-DOMAIN/api/messages -H "authorization: Bearer YOUR_ADMIN_TOKEN
 | Mini: four Supercar Meet | 1 in 80 | Progressive points, starts at 10 |
 | Any other four in a row | about 22% | Card points (1 to 5) times the multiplier (x1 40%, x2 30%, x3 15%, x5 10%, x10 5%), or a membership perk |
 
-On the live site the Worker decides every spin, so nobody can fake a win from the browser. Every win is saved as a claim. Read the claims with:
+The Worker decides every spin. The browser never rolls the odds and never pays a prize the Worker did not return. If `/api/play` fails, Jackpot shows an unavailable state and awards nothing. Every win is saved as a claim. Read the claims with:
 
 ```bash
 curl https://YOUR-DOMAIN/api/claims -H "authorization: Bearer YOUR_ADMIN_TOKEN"
 ```
 
-The odds live in two places, which must match: `CONFIG.slot` in `public/index.html` and the `ODDS` table in `src/index.ts`. Everyone gets 5 free spins a day (`FREE_PLAYS_PER_DAY`).
+The odds live in one place: the `ODDS` table in `src/index.ts`. `GET /api/pots` sends those numbers to the page for the paytable. Everyone gets 5 free spins a day (`FREE_PLAYS_PER_DAY`).
 
 Spins are never sold. Buying Dbucks or a membership doesn't add spins or change the odds, and there are no cash prizes. That keeps it a free promotional game rather than gambling. Have a lawyer write the official rules before real prizes go out. Sweepstakes rules vary by state.
 
@@ -78,7 +82,7 @@ At the top of the script in `public/index.html`, in `CONFIG`:
 - `dbucksCheckoutUrl`: a Stripe link for Dbucks packs
 - `coachingUrl`: your booking or payment link for the 30-minute sit-down
 - `perk`: the membership perk offered as a Jackpot prize
-- `siteUrl` and the `SITE` paths: the links to Foundation, Millionaire Market, SoFacts Hub and ChillSociety. The paths are guesses, so match them to the live site.
+- `siteUrl`: the intended origin, `https://techsesh.com`. It does not resolve until the domain is registered. Checkout buttons stay disabled until their own URLs are filled in.
 
 Until a link is filled in, its button says it goes live once you add it.
 
@@ -98,7 +102,7 @@ The D-BOT model and the free limits are in `wrangler.jsonc` under `vars`.
 **Kept on the visitor's device for now:** likes, follows, best friends, listings and the vault.
 
 **Still to connect:**
-- **Accounts and real follower counts.** These need a database. Use the dedicated SoCleanSocial Supabase project planned in the SoCleanSocial repo.
+- **Accounts and real follower counts.** These need a database that belongs to TechSesh.
 - **3D file uploads.** Turn on R2 storage in Cloudflare and add an upload route.
 - **Paid sales with the 3% fee.** Use Stripe Connect. Each sale over $1 sets an `application_fee_amount` of 3%. Stripe takes its own processing fee as well.
 - **Members-only video.** Host the videos on Skool or on a private, signed-URL player such as Cloudflare Stream. No website can fully stop screen recording. A viewer-name watermark and members-only streaming are the practical protections.
