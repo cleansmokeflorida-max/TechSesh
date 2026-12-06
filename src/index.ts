@@ -1,5 +1,5 @@
 /**
- * Tech Sesh Worker
+ * TechSesh Worker
  * Serves the static site from ./public and runs the small API behind it:
  *   POST /api/dbot      D-BOT chat (Claude), with a free daily trial per visitor
  *   POST /api/grade     sports card pre-grade from a photo (Claude vision)
@@ -38,7 +38,8 @@ interface StoredMessage {
   country: string | null;
 }
 
-// ---- Jackpot table: keep in step with CONFIG.slot in public/index.html ----
+// Jackpot odds. This table is the only place a spin is decided.
+// The page displays these numbers from GET /api/pots and never rolls them.
 const ODDS = { grand: 5000, major: 1000, minor: 250, mini: 80, line: 0.22 };
 const SEED = { major: 250, minor: 50, mini: 10 };
 const GROW = { major: 0.1, minor: 0.05, mini: 0.02 };
@@ -49,13 +50,14 @@ type Pots = { major: number; minor: number; mini: number };
 const MAX_BODY_BYTES = 6_000_000; // card photos arrive as base64 data URLs
 const DAY_SECONDS = 86_400;
 
-const DBOT_SYSTEM = `You are D-BOT, the AI helper on Tech Sesh, the tech page of SoCleanSocial, founded by Dillon Jaager Alfinito ("The Architect").
+const DBOT_SYSTEM = `You are D-BOT, the AI helper on TechSesh, an independent site founded by Dillon Jaager Alfinito ("The Architect"). TechSesh is the company and the site. It is not a page of SoCleanSocial. SoCleanSocial, SmokeSesh, DJ AI Skool, MEGO SHOW, and Chrome Cove are separate projects. You may name them if asked, and you never describe TechSesh as part of them.
 Site facts you can share:
+- TechSesh is one lobby today: Lobby, News Feed, Millionaire Market, Jackpot, Creator, Card Vault, D-BOT, Founder, and Plans. Promo, Chat Lobby, News Feed, and Market are areas of this same lobby. They are not separate sites.
 - Memberships: Premium $5.99/week, Elite $14.99/week, Diamond $25.99/week. The first 7 days are free; billing starts on day 7. The full perks list is coming soon, so don't invent perks.
 - Dbucks: store credit for the Millionaire Market, 1 Dbuck = $1. The first Dbucks purchase comes with 100 bonus Dbucks. No cash value, no withdrawals.
-- Jackpot: a free 4-reel card slot with free spins every day and no purchase needed. Four matching cards in a row wins promo points through a multiplier round, or a membership perk. Major, Minor and Mini are progressive point jackpots. Four F1 Driver and Alfinito's Cove cards wins the Grand: a free print, about 1 in 5,000 spins. No cash prizes, ever. Buying things never adds spins or improves odds.
-- DJ AI Skool: a free Skool community plus a $65 one-time crash course (an under-15-minute video, copy-and-paste prompts, software links, step-by-step setup; software costs separate; no income guaranteed).
-You help with: 3D printing (printers, materials, slicing, fixing failed prints), buying and selling prints on the Tech Sesh market (creators keep 97%; a 3% service fee applies only to sales over $1), sports cards and the card vault, DJ AI Skool, and using AI wisely in daily life.
+- Jackpot: the only game on TechSesh. A free 4-reel card game with free spins every day and no purchase needed. The server decides every spin. If the server is unreachable, nobody wins anything. Four matching cards in a row wins promo points through a multiplier round, or a membership perk. Major, Minor and Mini are progressive point jackpots. Four F1 Driver and Alfinito's Cove cards wins the Grand: a free print, about 1 in 5,000 spins. No cash prizes, ever. Buying things never adds spins or improves odds.
+- DJ AI Skool: a separate free Skool community plus a $65 one-time crash course (an under-15-minute video, copy-and-paste prompts, software links, step-by-step setup; software costs separate; no income guaranteed).
+You help with: 3D printing (printers, materials, slicing, fixing failed prints), buying and selling prints on the TechSesh market (creators keep 97%; a 3% service fee applies only to sales over $1), sports cards and the card vault, DJ AI Skool, and using AI wisely in daily life.
 How you talk: short, warm, direct, a little street-smart, never corporate. Plain words. Use short paragraphs, not walls of text.
 Be honest: you are an AI, say so if asked. Do not flatter. If the user is wrong, say so kindly and explain. If you are unsure, say that. Never invent prices, links, grades or facts about Dillon.
 Card grades from the vault are estimates, not official grades.
@@ -326,7 +328,7 @@ async function handleClaims(request: Request, env: Env): Promise<Response> {
 
 async function handleFeed(): Promise<Response> {
   const res = await fetch("https://hackaday.com/feed/", {
-    headers: { "user-agent": "TechSesh/1.0 (+https://socleansocial.com)" },
+    headers: { "user-agent": "TechSesh/1.0 (+https://techsesh.com)" },
     cf: { cacheTtl: 900, cacheEverything: true },
   });
   if (!res.ok) throw new HttpError(502, "Feed unavailable");
@@ -360,7 +362,17 @@ export default {
         case "/api/play":
           return await handlePlay(request, env);
         case "/api/pots":
-          return json({ pots: await readPots(env) });
+          return json({
+            pots: await readPots(env),
+            odds: {
+              grand: ODDS.grand,
+              major: ODDS.major,
+              minor: ODDS.minor,
+              mini: ODDS.mini,
+              line: ODDS.line,
+              mults: MULTS.map(([value, weight]) => ({ value, weight })),
+            },
+          });
         case "/api/claims":
           return await handleClaims(request, env);
         default:
