@@ -4,10 +4,9 @@ TechSesh is its own site, the company and the lobby at techsesh.com. It is not a
 
 | Room | What it does |
 |---|---|
-| Lobby | Welcome, doors into News, Market, Jackpot and D-BOT, stories, and a note that sends people to message Dillon |
+| Lobby | Welcome, doors into News, Market, Creator and D-BOT, stories, and a note that sends people to message Dillon |
 | Feed | Post with a photo, like, share (copies a link), follow |
-| Millionaire Market | Every new 3D design by category, paid with Dbucks, promo points or a free-print voucher. The wallet shows all three. Your first Dbucks purchase adds 100 Dbucks on us |
-| Jackpot | The only TechSesh game. A free 4-reel card game that uses TechSesh ticket cards in shiny chrome, over an animated ocean with F1 powerboats racing. Four in a row wins and goes to a multiplier round. Major, Minor and Mini are progressive point jackpots. Four F1 Driver and Alfinito's Cove cards wins the Grand: a free print. Card Vault stays in the next room |
+| Millionaire Market | Every new 3D design by category, paid with Dbucks. Your first Dbucks purchase adds 100 Dbucks on us |
 | Creator | Creator DNA houses. Dillon’s vault is the featured house: fly-through, plaque, level and points, a hero invention, and a display-only item shop. A DNA chart ranks the houses. Each house has its own link. The shelf (name, best friends, upload) stays folded at the bottom |
 | Card Vault | Football mode, 100 free starter credits, photo scan and pre-grade by D-BOT, and the vault grid |
 | D-BOT | Real Claude-powered chat with a free daily trial |
@@ -22,12 +21,12 @@ A live Hackaday headline ticker runs across the top. It pauses on hover, focus, 
 public/index.html   the whole front end (one file, no build step)
 public/favicon.svg  site icon
 public/_headers     security headers for the static site
-public/img/         photos, posters, lobby video and the ticket card art (tickets/)
+public/img/         photos, posters, and the lobby video
 public/img/creator/ Dillon’s vault still (vault.png) and the 8 second fly-through (vault.mp4)
 src/data/creator-dna.ts  editable Creator DNA houses, plaque, levels, and approximate prices
 src/creator-dna.ts  turns that file into ranks, levels, and the shop order
 src/index.ts        Cloudflare Worker: /api/dbot, /api/grade, /api/contact, /api/messages, /api/feed,
-                    /api/play, /api/pots, /api/claims, /api/creators, /api/creators/:slug, /api/house-items
+                    /api/creators, /api/creators/:slug, /api/house-items
 wrangler.jsonc      Worker config
 ```
 
@@ -80,26 +79,6 @@ Still open in `src/data/creator-dna.ts`:
 
 Points are `25` per product posted, plus `1` per popularity mark. Popularity stands in for saves and sales until the market is live. Rank is points, then product count, then name. The top rung is rank 1.
 
-## Jackpot
-
-| Outcome | Odds per spin | Prize |
-|---|---|---|
-| Grand: four F1 Driver / Alfinito's Cove cards, any mix | 1 in 5,000 | Free-print voucher |
-| Major: four Offshore Red | 1 in 1,000 | Progressive points, starts at 250 |
-| Minor: four Yacht After Dark | 1 in 250 | Progressive points, starts at 50 |
-| Mini: four Supercar Meet | 1 in 80 | Progressive points, starts at 10 |
-| Any other four in a row | about 22% | Card points (1 to 5) times the multiplier (x1 40%, x2 30%, x3 15%, x5 10%, x10 5%), or a membership perk |
-
-The Worker decides every spin. The browser never rolls the odds and never pays a prize the Worker did not return. If `/api/play` fails, Jackpot shows an unavailable state and awards nothing. Every win is saved as a claim. Read the claims with:
-
-```bash
-curl https://YOUR-DOMAIN/api/claims -H "authorization: Bearer YOUR_ADMIN_TOKEN"
-```
-
-The odds live in one place: the `ODDS` table in `src/index.ts`. `GET /api/pots` sends those numbers to the page for the paytable. Everyone gets 5 free spins a day (`FREE_PLAYS_PER_DAY`).
-
-Spins are never sold. Buying Dbucks or a membership doesn't add spins or change the odds, and there are no cash prizes. That keeps it a free promotional game rather than gambling. Have a lawyer write the official rules before real prizes go out. Sweepstakes rules vary by state.
-
 ## Settings to fill in
 
 At the top of the script in `public/index.html`, in `CONFIG`:
@@ -109,7 +88,6 @@ At the top of the script in `public/index.html`, in `CONFIG`:
 - `tiers[].url`: a Stripe payment link for each weekly tier, with a 7-day free trial
 - `dbucksCheckoutUrl`: a Stripe link for Dbucks packs
 - `coachingUrl`: your booking or payment link for the 30-minute sit-down
-- `perk`: the membership perk offered as a Jackpot prize
 - `siteUrl`: the intended origin, `https://techsesh.com`. It does not resolve until the domain is registered. Checkout buttons stay disabled until their own URLs are filled in.
 
 Until a link is filled in, its button says it goes live once you add it.
