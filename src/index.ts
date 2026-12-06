@@ -6,11 +6,15 @@
  *   POST /api/contact   personal message to Dillon, stored in KV
  *   GET  /api/messages  Dillon's inbox (needs ADMIN_TOKEN)
  *   GET  /api/feed      latest Hackaday headlines for the live ticker
- *   POST /api/play      one free Jackpot spin, decided on the server
- *   GET  /api/pots      current progressive jackpot values
- *   GET  /api/claims    prize claims to fulfil (needs ADMIN_TOKEN)
+ *   GET  /api/creators       Creator DNA chart, houses, levels, and the item shop
+ *   GET  /api/creators/:slug one Creator DNA house
+ *   GET  /api/house-items    house item tiers (approximate prices, display only)
+ *
+ * Creator DNA is seeded from src/data/creator-dna.ts. It does not read KV
+ * and does not need a secret.
  */
 import Anthropic from "@anthropic-ai/sdk";
+import { buildCreatorDna, creatorBySlug, CreatorDnaDataError, type PublicCatalog } from "./creator-dna";
 
 interface Env {
   ASSETS: Fetcher;
@@ -21,7 +25,6 @@ interface Env {
   FREE_MESSAGES_PER_DAY: string;
   FREE_SCANS_PER_DAY: string;
   CONTACTS_PER_DAY: string;
-  FREE_PLAYS_PER_DAY: string;
 }
 
 type Role = "user" | "assistant";
@@ -38,24 +41,15 @@ interface StoredMessage {
   country: string | null;
 }
 
-// Jackpot odds. This table is the only place a spin is decided.
-// The page displays these numbers from GET /api/pots and never rolls them.
-const ODDS = { grand: 5000, major: 1000, minor: 250, mini: 80, line: 0.22 };
-const SEED = { major: 250, minor: 50, mini: 10 };
-const GROW = { major: 0.1, minor: 0.05, mini: 0.02 };
-const LINE_SYMBOLS: Record<string, number> = { g041: 5, g040: 4, g029: 3, g028: 3, g022: 2, g024: 2, g032: 2, g026: 1 };
-const MULTS: [number, number][] = [[1, 40], [2, 30], [3, 15], [5, 10], [10, 5]];
-type Pots = { major: number; minor: number; mini: number };
-
 const MAX_BODY_BYTES = 6_000_000; // card photos arrive as base64 data URLs
 const DAY_SECONDS = 86_400;
 
 const DBOT_SYSTEM = `You are D-BOT, the AI helper on TechSesh, an independent site founded by Dillon Jaager Alfinito ("The Architect"). TechSesh is the company and the site. It is not a page of SoCleanSocial. SoCleanSocial, SmokeSesh, DJ AI Skool, MEGO SHOW, and Chrome Cove are separate projects. You may name them if asked, and you never describe TechSesh as part of them.
 Site facts you can share:
-- TechSesh is one lobby today: Lobby, News Feed, Millionaire Market, Jackpot, Creator, Card Vault, D-BOT, Founder, and Plans. Promo, Chat Lobby, News Feed, and Market are areas of this same lobby. They are not separate sites.
+- TechSesh is one lobby today: Lobby, News Feed, Millionaire Market, Creator, Card Vault, D-BOT, Founder, and Plans. Promo, Chat Lobby, News Feed, and Market are areas of this same lobby. They are not separate sites. There is no casino and no Jackpot.
+- Creator DNA: the Creator room is a house for each creator. Dillon's vault is the featured house. Posting products on the Millionaire Market earns points that raise a level and a rank on the DNA chart. Furniture prices are approximate and display-only. They are not a checkout.
 - Memberships: Premium $5.99/week, Elite $14.99/week, Diamond $25.99/week. The first 7 days are free; billing starts on day 7. The full perks list is coming soon, so don't invent perks.
 - Dbucks: store credit for the Millionaire Market, 1 Dbuck = $1. The first Dbucks purchase comes with 100 bonus Dbucks. No cash value, no withdrawals.
-- Jackpot: the only game on TechSesh. A free 4-reel card game with free spins every day and no purchase needed. The server decides every spin. If the server is unreachable, nobody wins anything. Four matching cards in a row wins promo points through a multiplier round, or a membership perk. Major, Minor and Mini are progressive point jackpots. Four F1 Driver and Alfinito's Cove cards wins the Grand: a free print, about 1 in 5,000 spins. No cash prizes, ever. Buying things never adds spins or improves odds.
 - DJ AI Skool: a separate free Skool community plus a $65 one-time crash course (an under-15-minute video, copy-and-paste prompts, software links, step-by-step setup; software costs separate; no income guaranteed).
 You help with: 3D printing (printers, materials, slicing, fixing failed prints), buying and selling prints on the TechSesh market (creators keep 97%; a 3% service fee applies only to sales over $1), sports cards and the card vault, DJ AI Skool, and using AI wisely in daily life.
 How you talk: short, warm, direct, a little street-smart, never corporate. Plain words. Use short paragraphs, not walls of text.
@@ -253,77 +247,38 @@ function decode(s: string): string {
     .trim();
 }
 
-/** Uniform random number in [0, 1) from the crypto RNG. */
-function rand(): number {
-  const a = new Uint32Array(1);
-  crypto.getRandomValues(a);
-  return a[0] / 2 ** 32;
+let creatorCatalog: PublicCatalog | null = null;
+
+/** Static seed. No KV, so the houses render with no secrets configured. */
+function creatorCatalogOrThrow(): PublicCatalog {
+  if (!creatorCatalog) creatorCatalog = buildCreatorDna();
+  return creatorCatalog;
 }
 
-async function readPots(env: Env): Promise<Pots> {
-  return (await env.DBOT_KV.get<Pots>("pots", "json")) ?? { ...SEED };
-}
-
-/**
- * One free spin. The server picks the outcome so prizes can't be faked in the browser.
- * Progressive pots live in KV, which is eventually consistent: fine for promo points.
- * Move them to a Durable Object if the pots ever need to be exact.
- */
-async function handlePlay(request: Request, env: Env): Promise<Response> {
-  if (request.method !== "POST") throw new HttpError(405, "Use POST");
-  const left = await useQuota(env, request, "play", Number(env.FREE_PLAYS_PER_DAY || 5));
-  const pots = await readPots(env);
-  const r2 = (n: number) => Math.round(n * 100) / 100;
-  pots.major = r2(pots.major + GROW.major);
-  pots.minor = r2(pots.minor + GROW.minor);
-  pots.mini = r2(pots.mini + GROW.mini);
-
-  const row = Math.floor(rand() * 3);
-  const x = rand();
-  let acc = 0;
-  let result: Record<string, unknown> = { kind: "miss" };
-  for (const kind of ["grand", "major", "minor", "mini"] as const) {
-    acc += 1 / ODDS[kind];
-    if (x < acc) {
-      if (kind === "grand") {
-        result = { kind, row, prize: "free print" };
-      } else {
-        const prize = Math.floor(pots[kind]);
-        pots[kind] = SEED[kind];
-        result = { kind, row, prize };
-      }
-      break;
+function handleCreatorDna(pathname: string, method: string): Response {
+  if (method !== "GET" && method !== "HEAD") throw new HttpError(405, "Use GET");
+  let catalog: PublicCatalog;
+  try {
+    catalog = creatorCatalogOrThrow();
+  } catch (err) {
+    if (err instanceof CreatorDnaDataError) {
+      console.error("Creator DNA data", err.message);
+      return json({ error: "Creator DNA data needs a fix in src/data/creator-dna.ts" }, 500);
     }
+    throw err;
   }
-  if (result.kind === "miss" && x < acc + ODDS.line) {
-    const syms = Object.keys(LINE_SYMBOLS);
-    const sym = syms[Math.floor(rand() * syms.length)];
-    let m = rand() * 100;
-    let mult = 1;
-    for (const [value, weight] of MULTS) {
-      if (m < weight) { mult = value; break; }
-      m -= weight;
-    }
-    result = { kind: "line", row, sym, mult, base: LINE_SYMBOLS[sym], prize: LINE_SYMBOLS[sym] * mult };
+  const cache = { "cache-control": "public, max-age=60" };
+  if (pathname === "/api/house-items") {
+    return json({ priceNote: catalog.priceNote, editFile: catalog.editFile, categories: catalog.categories }, 200, cache);
   }
-  await env.DBOT_KV.put("pots", JSON.stringify(pots));
-
-  let claim: string | null = null;
-  if (result.kind !== "miss") {
-    claim = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
-    await env.DBOT_KV.put(`claim:${claim}`, JSON.stringify({ ...result, claim, at: new Date().toISOString() }), {
-      expirationTtl: DAY_SECONDS * 90,
-    });
+  const house = pathname.match(/^\/api\/creators\/([a-z0-9-]+)$/i);
+  if (house) {
+    const creator = creatorBySlug(catalog, house[1]);
+    if (!creator) return json({ error: "No creator house with that name" }, 404);
+    return json({ creator, categories: catalog.categories, chart: catalog.chart, priceNote: catalog.priceNote, rules: catalog.rules }, 200, cache);
   }
-  return json({ ...result, claim, left, pots });
-}
-
-async function handleClaims(request: Request, env: Env): Promise<Response> {
-  const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!safeEqual(token, env.ADMIN_TOKEN || "")) throw new HttpError(401, "Not allowed");
-  const list = await env.DBOT_KV.list({ prefix: "claim:", limit: 200 });
-  const items = await Promise.all(list.keys.map((k) => env.DBOT_KV.get(k.name, "json")));
-  return json({ claims: items.filter(Boolean).reverse(), more: !list.list_complete });
+  if (pathname === "/api/creators") return json(catalog, 200, cache);
+  return json({ error: "Not found" }, 404);
 }
 
 async function handleFeed(): Promise<Response> {
@@ -345,9 +300,27 @@ async function handleFeed(): Promise<Response> {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const { pathname } = new URL(request.url);
-    if (!pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    const url = new URL(request.url);
+    const { pathname } = url;
+    // Hash links are the real routes (/#creator/dillon). A path link still
+    // lands on the lobby, because relative images break under /creator/.
+    // The fragment is for the browser; servers that drop it still open the feed.
+    if (!pathname.startsWith("/api/")) {
+      const housePath = pathname.match(/^\/creator(?:\/([A-Za-z0-9-]+))?\/?$/);
+      if (housePath && (request.method === "GET" || request.method === "HEAD")) {
+        const slug = housePath[1] ? housePath[1].toLowerCase() : "";
+        url.pathname = "/";
+        // `dna` survives if a client drops the fragment on redirect.
+        url.search = `?dna=${encodeURIComponent(slug)}`;
+        url.hash = slug ? `creator/${slug}` : "creator";
+        return Response.redirect(url.toString(), 302);
+      }
+      return env.ASSETS.fetch(request);
+    }
     try {
+      if (pathname === "/api/creators" || pathname === "/api/house-items" || /^\/api\/creators\/[a-z0-9-]+$/i.test(pathname)) {
+        return handleCreatorDna(pathname, request.method);
+      }
       switch (pathname) {
         case "/api/dbot":
           return await handleDbot(request, env);
@@ -359,22 +332,6 @@ export default {
           return await handleInbox(request, env);
         case "/api/feed":
           return await handleFeed();
-        case "/api/play":
-          return await handlePlay(request, env);
-        case "/api/pots":
-          return json({
-            pots: await readPots(env),
-            odds: {
-              grand: ODDS.grand,
-              major: ODDS.major,
-              minor: ODDS.minor,
-              mini: ODDS.mini,
-              line: ODDS.line,
-              mults: MULTS.map(([value, weight]) => ({ value, weight })),
-            },
-          });
-        case "/api/claims":
-          return await handleClaims(request, env);
         default:
           return json({ error: "Not found" }, 404);
       }
