@@ -56,7 +56,7 @@ curl https://YOUR-DOMAIN/api/messages -H "authorization: Bearer YOUR_ADMIN_TOKEN
 
 ## Creator DNA
 
-The Creator room is a 3D DNA strain. Dillon’s vault is the top pod. Drag to orbit, and scroll or pinch to zoom from one rung out to the whole strand. Click a glass pod, or use the links under the strain, to open that house. If the browser has no WebGL, the same houses are listed on the page instead. The scene is `src/dna-strain.js`, bundled to `public/js/dna-strain.js` (`npm run bundle:dna`) so the Worker serves it with no secrets. The page loads `GET /api/creators`, which does not use KV and does not need a secret. Edit `src/data/creator-dna.ts` to change prices, level names, the plaque, and the sample houses.
+The Creator room is a 3D DNA strain of polished titanium, clear glass, and diamond, lit like a gallery. Dillon’s vault is the top pod. Drag to orbit, and scroll or pinch to zoom from one rung out to the whole strand. Click a glass pod, or use the links under the strain, to open that house. If the browser has no WebGL, the same houses are listed on the page instead. The scene is `src/dna-strain.js`, bundled to `public/js/dna-strain.js` (`npm run bundle:dna`) so the Worker serves it with no secrets. The page loads `GET /api/creators`, which does not use KV and does not need a secret. Edit `src/data/creator-dna.ts` to change prices, level names, the plaque, and the sample houses.
 
 Prices are approximate US retail ranges as of December 2026. They are not quotes and not a checkout. “Show in this house” only changes a preview stored on the visitor’s device.
 

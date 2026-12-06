@@ -23,7 +23,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#07141a;--panel:#102832;--panel2:#163743;--line:rgba(180,230,224,.18);--ink:#f4faf8;--muted:#c5ddd8;--aqua:#5bd4ef;--gold:#e9c46a;--coral:#ff6f59;--ivory:#f6efe2;--r:18px}
 *{box-sizing:border-box}
@@ -225,35 +225,32 @@ header{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;
 .sheet.on{display:grid}
 .sheet .card{width:min(460px,100%);margin-bottom:max(12px,env(safe-area-inset-bottom))}
 /* Creator DNA. Scoped so the lobby, market, and Jackpot keep their own colors. */
-#creator{--dna:#c084fc;--chrome:#e8edf5;--gold:#f3d78a;background:
-  radial-gradient(1000px 420px at 90% -10%,rgba(124,58,237,.38),transparent 60%),
-  radial-gradient(800px 380px at -10% 30%,rgba(88,28,135,.34),transparent 55%),
-  #07060f;color:#f7f4ff;overflow-x:clip}
-#creator .muted{color:#ddd4f0}
-#creator .lede{color:#ddd4f0}
-#creator a{color:#f6e3a4}
+#creator{--serif:"Cormorant Garamond",Georgia,serif;--paper:#f3efe6;--ink:#f4f1ea;--quiet:#b7b1a6;--line:rgba(232,226,214,.28);--accent:#8ea4a6;background:#12141a;color:var(--ink);overflow-x:clip}
+#creator .muted,#creator .lede{color:var(--quiet)}
+#creator a{color:var(--ink)}
 #creator a:hover{color:#fff}
-#creator :focus-visible{outline:2px solid #f6e3a4;outline-offset:3px}
+#creator :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#creator h2,#creator h3,#creator h4,#creator h5,#houseName,.dna-float strong,.plaque li,.sku-name,.price,.spot h3,.spot h4{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
 #creator h2,#creator h3,#creator h4{scroll-margin-top:96px}
 #creator code{font-size:13px;color:#f6e3a4}
-.dna-viewport{position:relative;height:calc(100dvh - 112px);min-height:480px;background:#05060f;overflow:hidden;touch-action:none;overscroll-behavior:contain}
+.dna-viewport{position:relative;height:calc(100dvh - 112px);min-height:480px;background:#12141a;overflow:hidden;touch-action:none;overscroll-behavior:contain}
 .dna-viewport[hidden]{display:none !important}
 .dna-viewport canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
 #dnaLabels{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-.dna-float{position:absolute;left:0;top:0;max-width:240px;color:#f7f4ff;text-shadow:0 2px 14px #000;opacity:0;pointer-events:none}
-.dna-float strong{display:block;font-family:Unbounded,Inter,sans-serif;font-size:clamp(16px,2.4vw,22px);font-weight:500}
-.dna-float span{display:block;color:#f3d78a;font-size:13px}
-.dna-caption{position:absolute;left:0;top:0;max-width:260px;color:#f7f4ff;font-size:clamp(16px,2.2vw,22px);line-height:1.35;text-shadow:0 2px 18px #000;opacity:0}
+.dna-float{position:absolute;left:0;top:0;max-width:240px;color:#f4f1ea;text-shadow:0 2px 14px #000;opacity:0;pointer-events:none}
+.dna-float strong{display:block;font-size:clamp(22px,3vw,34px);line-height:1}
+.dna-float span{display:block;margin-top:4px;color:#d9d3c8;font-family:Inter,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.dna-caption{position:absolute;left:0;top:0;max-width:280px;color:#f4f1ea;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(22px,2.6vw,32px);line-height:1.15;text-shadow:0 2px 18px #000;opacity:0}
 #dnaHud{position:absolute;inset:0;z-index:3;pointer-events:none}
 #dnaHint{position:absolute;left:14px;top:14px;margin:0;max-width:280px;color:#ddd4f0;font-size:13px;text-shadow:0 2px 10px #000}
 .dna-zoom{position:absolute;right:14px;top:14px;display:flex;gap:8px;pointer-events:auto}
-.dna-zoom button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(243,215,138,.7);background:rgba(8,6,16,.72);color:#f8e7b8;font-size:22px;cursor:pointer}
-#dnaHouse{position:absolute;z-index:4;top:12px;right:12px;bottom:12px;width:min(440px,calc(100% - 24px));overflow:auto;padding:12px;border-radius:20px;background:rgba(8,6,16,.9);border:1px solid rgba(224,196,255,.38);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.dna-zoom button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,226,214,.45);background:rgba(18,20,26,.72);color:#f4f1ea;font-size:22px;cursor:pointer}
+#dnaHouse{position:absolute;z-index:4;top:12px;right:12px;bottom:12px;width:min(460px,calc(100% - 24px));overflow:auto;padding:28px 28px 36px;border-radius:0;background:rgba(18,20,26,.94);border-left:1px solid rgba(232,226,214,.28);box-shadow:none}
 #dnaHouse[hidden]{display:none !important}
 .dna-status{position:absolute;left:16px;top:16px;margin:0;color:#ddd4f0}
 .dna-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.dna-links a{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid rgba(243,215,138,.45);text-decoration:none;color:#f8e7b8}
-#creator.is-3d{background:#05060f}
+.dna-links a{display:inline-flex;align-items:center;min-height:40px;padding:4px 0;margin-right:18px;border-radius:0;border:0;border-bottom:1px solid rgba(232,226,214,.4);text-decoration:none;color:#f4f1ea;font-family:"Cormorant Garamond",Georgia,serif;font-size:22px}
+#creator.is-3d{background:#12141a}
 #creator.is-3d .dna-stage{padding-top:12px}
 #dnaLive{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 @media(max-width:800px){
@@ -263,8 +260,39 @@ header{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;
 }
 .dna-intro{display:block;position:static;margin:0 0 18px;padding:0;background:none;border:0;backdrop-filter:none}
 .dna-intro .lede{max-width:42em}
-#creator .kicker{color:#edd9ff}
-#houseName{font-size:clamp(28px,4vw,44px)}
+#creator .kicker{color:var(--accent);letter-spacing:.16em}
+#creator #houseName{font-size:clamp(40px,5vw,64px);font-weight:500}
+#creator .house{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0}
+#creator .flag{margin:0 0 14px;padding:0;border:0;border-radius:0;background:none;color:var(--quiet);font-family:Inter,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+#creator .confirm{border-color:var(--line);color:var(--quiet);border-radius:0;font-family:Inter,sans-serif}
+#creator .dna-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:18px 0 8px;background:none}
+#creator .dna-stats div{background:none;border:0;border-radius:0;border-left:1px solid var(--line);padding:0 12px}
+#creator .dna-stats div:first-child{border-left:0;padding-left:0}
+#creator .dna-stats dt{font-family:Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;font-size:11px;color:var(--quiet)}
+#creator .dna-stats dd{font-size:clamp(22px,3vw,30px);color:var(--ink)}
+#creator .lvl{height:1px;border-radius:0;background:var(--line)}
+#creator .lvl span{background:var(--accent);border-radius:0}
+#creator .dna-frame{box-shadow:0 0 0 1px #f4f1ea,0 0 0 6px #9aa1a8,0 18px 40px rgba(0,0,0,.4)}
+#creator .plaque{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;color:var(--ink);padding:18px 0}
+#creator .plaque-kicker{color:var(--accent);font-family:Inter,sans-serif}
+#creator .plaque li{font-size:28px;border-bottom-color:var(--line)}
+#creator .plaque a,#creator .plaque .small{color:var(--ink)}
+#creator .spot{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:22px 0}
+#creator .spot h3,#creator .spot h4{font-size:clamp(36px,5vw,56px)}
+#creator .spot-stat b{font-family:var(--serif);color:var(--ink);font-weight:500}
+#creator .prints li{border-bottom-color:var(--line)}
+#creator .shop-grid{grid-template-columns:1fr}
+#creator .sku{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:baseline}
+#creator .sku[data-on="true"]{box-shadow:none}
+#creator .tier{grid-column:1;font-family:Inter,sans-serif;color:var(--accent)}
+#creator .sku-name{grid-column:1;font-size:26px}
+#creator .price{grid-column:2;grid-row:1 / span 2;align-self:center;color:var(--ink);font-size:26px}
+#creator .price span{color:var(--quiet)}
+#creator .range,#creator .sku .muted,#creator .sku .btn{grid-column:1 / -1}
+#creator .btn.dna{border-radius:0;border-color:var(--line);color:var(--ink);background:transparent}
+#creator .btn.dna[aria-pressed="true"]{background:var(--ink);color:#16181e;border-color:var(--ink)}
+#creator .link-card,#creator .chart{background:transparent;border:0}
+#creator.is-3d .dna-stage{padding-top:12px}
 .house{min-width:0;padding:16px;border-radius:28px;border:1px solid rgba(224,196,255,.38);background:
   linear-gradient(180deg,rgba(255,255,255,.05),transparent 26%),
   linear-gradient(145deg,rgba(124,58,237,.18),rgba(8,6,16,.15) 42%),

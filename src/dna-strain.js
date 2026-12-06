@@ -2,8 +2,9 @@
  * Creator DNA strain. Real-time helix for the Creator room.
  * Bundled to public/js/dna-strain.js so the Worker can serve it with no secrets.
  *
- * Camera: an ease-out pullback from one glowing rung to the whole strand,
+ * Camera: an ease-out pullback from one rung to the whole strand,
  * then drag to orbit and wheel or pinch to zoom. Rank 1 sits highest.
+ * Materials: polished titanium, clear glass, and diamond. Gallery light, not neon.
  */
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -11,7 +12,6 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const STEPS = 42;
 const TURNS = 2.15;
@@ -46,8 +46,9 @@ function qualityFor() {
   return {
     low,
     dpr: Math.min(window.devicePixelRatio || 1, low ? 1.15 : 1.6),
-    particles: low ? 42 : 150,
-    crystals: low ? 6 : 12,
+    particles: low ? 28 : 90,
+    crystals: low ? 8 : 16,
+    steps: low ? 24 : 42,
     dof: !low,
     transmission: !low,
     antialias: !low,
@@ -74,21 +75,16 @@ function cardTexture(creator) {
   c.width = 512;
   c.height = 680;
   const g = c.getContext('2d');
-  g.fillStyle = '#140c1e';
+  g.fillStyle = '#f3efe6';
   g.fillRect(0, 0, 512, 680);
-  const glow = g.createRadialGradient(256, 300, 20, 256, 320, 340);
-  glow.addColorStop(0, 'rgba(176,107,255,0.55)');
-  glow.addColorStop(1, 'rgba(20,12,30,0)');
-  g.fillStyle = glow;
-  g.fillRect(0, 0, 512, 680);
-  g.strokeStyle = '#e7c56a';
-  g.lineWidth = 14;
-  g.strokeRect(22, 22, 468, 636);
-  g.fillStyle = creator.example ? '#e7c9ff' : '#f3d78a';
-  g.font = '600 28px Inter, sans-serif';
-  g.fillText(creator.example ? 'EXAMPLE CREATOR' : 'CREATOR DNA', 48, 92);
-  g.fillStyle = '#f7f4ff';
-  g.font = '700 46px Unbounded, Inter, sans-serif';
+  g.strokeStyle = '#8ea4a6';
+  g.lineWidth = 2;
+  g.strokeRect(28, 28, 456, 624);
+  g.fillStyle = '#6d675e';
+  g.font = '500 22px Inter, sans-serif';
+  g.fillText(creator.example ? 'EXAMPLE' : 'CREATOR DNA', 52, 88);
+  g.fillStyle = '#1c1a17';
+  g.font = '500 52px "Cormorant Garamond", Georgia, serif';
   const words = String(creator.name).split(' ');
   let line = '';
   let y = 250;
@@ -101,12 +97,12 @@ function cardTexture(creator) {
     } else line = next;
   });
   if (line) g.fillText(line, 48, y);
-  g.fillStyle = '#f3d78a';
-  g.font = '600 32px Inter, sans-serif';
-  g.fillText('Level ' + creator.level + ' · ' + creator.levelTitle, 48, 560);
-  g.fillStyle = '#ddd4f0';
-  g.font = '28px Inter, sans-serif';
-  g.fillText('Rank ' + creator.rank, 48, 608);
+  g.fillStyle = '#3c3832';
+  g.font = '500 30px "Cormorant Garamond", Georgia, serif';
+  g.fillText('Level ' + creator.level + '  ·  ' + creator.levelTitle, 52, 560);
+  g.font = '22px Inter, sans-serif';
+  g.fillStyle = '#6d675e';
+  g.fillText('Rank ' + creator.rank, 52, 604);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
@@ -147,96 +143,134 @@ export function createStrain(container, opts) {
 
   renderer.setPixelRatio(quality.dpr);
   renderer.setSize(container.clientWidth || 1, container.clientHeight || 1, false);
-  renderer.setClearColor(0x05060f, 1);
+  renderer.setClearColor(0x12141a, 1);
+  if (!quality.low) {
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = 1.05;
   renderer.domElement.setAttribute('role', 'application');
   renderer.domElement.setAttribute('aria-label', 'Creator DNA strain. Drag to orbit. Scroll or pinch to zoom from one rung out to the whole strand. Click a glass pod to open that house.');
   container.insertBefore(renderer.domElement, container.firstChild);
   container.tabIndex = 0;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x05060f);
-  scene.fog = new THREE.FogExp2(0x05060f, 0.028);
+  scene.background = new THREE.Color(0x12141a);
+  scene.fog = new THREE.FogExp2(0x12141a, 0.02);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const neonStrip = new THREE.Mesh(
-    new THREE.BoxGeometry(10, 0.15, 0.15),
-    new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xb06bff, emissiveIntensity: 8 }),
-  );
-  neonStrip.position.set(0, 3.2, -3.5);
-  room.add(neonStrip);
-  const goldStrip = neonStrip.clone();
-  goldStrip.material = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xe7c56a, emissiveIntensity: 5 });
-  goldStrip.position.set(2.5, -1.2, 3);
-  goldStrip.rotation.z = 1.1;
-  room.add(goldStrip);
-  scene.environment = pmrem.fromScene(room, 0.04).texture;
-  scene.environmentIntensity = 1.05;
+  const room = new THREE.Scene();
+  room.add(new THREE.Mesh(
+    new THREE.BoxGeometry(24, 16, 24),
+    new THREE.MeshBasicMaterial({ color: 0x1a1d24, side: THREE.BackSide }),
+  ));
+  function softbox(w, h, color, x, y, z) {
+    const panel = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshStandardMaterial({ color: 0x000000, emissive: color, emissiveIntensity: 4, side: THREE.DoubleSide }),
+    );
+    panel.position.set(x, y, z);
+    panel.lookAt(0, 0, 0);
+    room.add(panel);
+  }
+  softbox(8, 4, 0xf4f7fb, 0, 5.5, -2);
+  softbox(3, 6, 0xd5e2ea, -6, 1, 2);
+  softbox(2.2, 2.2, 0xf0d7b4, 5, 0.4, 4);
+  scene.environment = pmrem.fromScene(room, 0.02).texture;
+  scene.environmentIntensity = 1.15;
   pmrem.dispose();
 
-  scene.add(new THREE.HemisphereLight(0x3a2a62, 0x07060c, 0.55));
-  const key = new THREE.DirectionalLight(0xfff4dd, 1.35);
-  key.position.set(4.5, 6.5, 3.5);
+  scene.add(new THREE.HemisphereLight(0xe7eef4, 0x1a1c22, 0.45));
+  const key = new THREE.DirectionalLight(0xf7f4ee, 3.1);
+  key.position.set(5.5, 8, 4);
+  if (!quality.low) {
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.near = 1;
+    key.shadow.camera.far = 28;
+    key.shadow.camera.left = -8;
+    key.shadow.camera.right = 8;
+    key.shadow.camera.top = 8;
+    key.shadow.camera.bottom = -8;
+    key.shadow.bias = -0.0008;
+    key.shadow.radius = 3;
+  }
   scene.add(key);
-  const purple = new THREE.PointLight(0xc084fc, 18, 14, 2);
-  purple.position.set(-1.2, 1.4, 1.6);
-  scene.add(purple);
-  const gold = new THREE.PointLight(0xe7c56a, 8, 12, 2);
-  gold.position.set(1.6, -0.4, 2.2);
-  scene.add(gold);
+  const fill = new THREE.DirectionalLight(0xd7e4ee, 1.1);
+  fill.position.set(-5, 3, -2);
+  scene.add(fill);
+  const warm = new THREE.PointLight(0xf0d2ae, 6, 18, 2);
+  warm.position.set(2.2, 0.2, 3.4);
+  scene.add(warm);
 
   const helix = new THREE.Group();
   helix.rotation.z = 0.58;
   helix.rotation.x = 0.12;
   scene.add(helix);
 
+  const steps = quality.steps;
   const chromeMat = new THREE.MeshPhysicalMaterial({
-    color: 0x5c6572,
+    color: 0xb7bcc4,
     metalness: 1,
-    roughness: 0.34,
-    clearcoat: 0.7,
-    clearcoatRoughness: 0.18,
-    envMapIntensity: 1.05,
+    roughness: 0.22,
+    anisotropy: 0.75,
+    anisotropyRotation: Math.PI / 2,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.35,
+    envMapIntensity: 1.2,
   });
   const goldMat = new THREE.MeshPhysicalMaterial({
-    color: 0xb8903e,
+    color: 0xc4b7a2,
     metalness: 1,
-    roughness: 0.32,
-    clearcoat: 0.45,
-    clearcoatRoughness: 0.28,
+    roughness: 0.28,
+    anisotropy: 0.4,
+    clearcoat: 0.2,
+    clearcoatRoughness: 0.4,
     envMapIntensity: 1.05,
   });
-  const glowMat = new THREE.MeshStandardMaterial({
-    color: 0x14081f,
-    emissive: 0x9b6bff,
-    emissiveIntensity: 2.3,
-    roughness: 0.4,
-    metalness: 0.15,
+  const glowMat = new THREE.MeshPhysicalMaterial({
+    color: 0xc5ccd4,
+    metalness: 1,
+    roughness: 0.2,
+    anisotropy: 0.85,
+    clearcoat: 0.4,
+    clearcoatRoughness: 0.2,
+    envMapIntensity: 1.35,
   });
-  const coreMat = new THREE.MeshStandardMaterial({
-    color: 0x2a1848,
-    emissive: 0xd7c4ff,
-    emissiveIntensity: 2.1,
-    roughness: 0.25,
+  const transmit = quality.transmission;
+  const coreMat = new THREE.MeshPhysicalMaterial({
+    color: 0xc5d0dc,
+    metalness: 0,
+    roughness: 0.06,
+    transmission: transmit ? 0.82 : 0,
+    thickness: 0.55,
+    ior: 2.42,
+    dispersion: transmit ? 0.35 : 0,
+    transparent: !transmit,
+    opacity: transmit ? 1 : 0.72,
+    envMapIntensity: 1.5,
+    clearcoat: 1,
+    clearcoatRoughness: 0.02,
+    attenuationColor: new THREE.Color(0xe7eef8),
+    attenuationDistance: 1.2,
   });
 
-  const segGeo = new THREE.CylinderGeometry(TUBE, TUBE, 1, 6, 1, false);
+  const segGeo = new THREE.CylinderGeometry(TUBE, TUBE, 1, quality.low ? 8 : 16, 1, true);
   const rodGeo = new THREE.CylinderGeometry(0.028, 0.028, 1, 8, 1);
   const coreRodGeo = new THREE.CylinderGeometry(0.012, 0.012, 1, 8, 1);
   const bracketGeo = new THREE.TorusGeometry(0.09, 0.022, 8, 16);
-  const coreGeo = new THREE.OctahedronGeometry(0.09, 0);
-  const shellGeo = new THREE.IcosahedronGeometry(0.13, 0);
+  const coreGeo = new THREE.OctahedronGeometry(0.055, 0);
+  const shellGeo = new THREE.IcosahedronGeometry(0.085, 0);
 
-  const strandCount = (STEPS - 1) * 2;
+  const strandCount = (steps - 1) * 2;
   const chromeMesh = new THREE.InstancedMesh(segGeo, chromeMat, strandCount);
   const goldMesh = new THREE.InstancedMesh(segGeo, goldMat, strandCount);
   const glowMesh = new THREE.InstancedMesh(segGeo, glowMat, strandCount);
   helix.add(chromeMesh, goldMesh, glowMesh);
 
-  const rungCount = Math.floor(STEPS / 2);
+  const rungCount = Math.floor(steps / 2);
   const rodMesh = new THREE.InstancedMesh(rodGeo, chromeMat, rungCount);
   const coreRodMesh = new THREE.InstancedMesh(coreRodGeo, glowMat, rungCount);
   const bracketMesh = new THREE.InstancedMesh(bracketGeo, goldMat, rungCount * 2);
@@ -265,9 +299,9 @@ export function createStrain(container, opts) {
   const rungLocals = [];
 
   for (let strand = 0; strand < 2; strand++) {
-    for (let i = 0; i < STEPS - 1; i++) {
-      const a = helixPoint(i / (STEPS - 1), strand);
-      const b = helixPoint((i + 1) / (STEPS - 1), strand);
+    for (let i = 0; i < steps - 1; i++) {
+      const a = helixPoint(i / (steps - 1), strand);
+      const b = helixPoint((i + 1) / (steps - 1), strand);
       const kind = i % 5;
       if (kind === 0) {
         placeSegment(dummy, glowMesh, glowN++, a, b, 0.9);
@@ -283,8 +317,8 @@ export function createStrain(container, opts) {
   glowMesh.count = glowN;
 
   let rungN = 0;
-  for (let i = 1; i < STEPS - 1; i += 2) {
-    const t = i / (STEPS - 1);
+  for (let i = 1; i < steps - 1; i += 2) {
+    const t = i / (steps - 1);
     const a = helixPoint(t, 0);
     const b = helixPoint(t, 1);
     const mid = a.clone().lerp(b, 0.5);
@@ -322,7 +356,7 @@ export function createStrain(container, opts) {
   });
 
   const crystalMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf7f4ff,
+    color: 0xd5dee8,
     metalness: 0,
     roughness: 0.03,
     transmission: quality.transmission ? 0.95 : 0,
@@ -330,21 +364,23 @@ export function createStrain(container, opts) {
     ior: 2.35,
     transparent: !quality.transmission,
     opacity: quality.transmission ? 1 : 0.55,
-    envMapIntensity: 1.6,
-    emissive: 0x6d28d9,
-    emissiveIntensity: 0.12,
+    envMapIntensity: 1.5,
+    dispersion: quality.transmission ? 0.45 : 0,
+    attenuationColor: new THREE.Color(0xf7fbff),
+    attenuationDistance: 0.9,
   });
   const crystalGeo = new THREE.IcosahedronGeometry(1, 0);
   const crystals = new THREE.InstancedMesh(crystalGeo, crystalMat, quality.crystals);
   for (let i = 0; i < quality.crystals; i++) {
-    const t = (i + 0.5) / quality.crystals;
-    const mid = helixPoint(t, 0).lerp(helixPoint(t, 1), 0.5);
+    let t = 0.08 + (i / quality.crystals) * 0.84;
+    if (Math.abs(t - 0.28) < 0.07) t += 0.1;
+    const mid = helixPoint(t, 0).lerp(helixPoint(t, 1), 0.35);
     const out = mid.clone();
     out.y = 0;
     if (out.lengthSq() < 1e-4) out.set(1, 0, 0);
     out.normalize();
-      const s = 0.05 + (i % 4) * 0.02;
-    dummy.position.copy(mid).addScaledVector(out, 1.15 + (i % 3) * 0.2);
+      const s = 0.04 + (i % 3) * 0.015;
+    dummy.position.copy(mid).addScaledVector(out, 0.2);
     dummy.position.y += ((i % 5) - 2) * 0.05;
     dummy.rotation.set(i, i * 0.7, i * 0.3);
     dummy.scale.setScalar(s);
@@ -359,8 +395,9 @@ export function createStrain(container, opts) {
     metalness: 0,
     roughness: 0.06,
     transmission: quality.transmission ? 1 : 0,
-    thickness: 0.45,
-    ior: 1.45,
+    thickness: 0.5,
+    ior: 1.5,
+    dispersion: quality.transmission ? 0.12 : 0,
     transparent: !quality.transmission,
     opacity: quality.transmission ? 1 : 0.22,
     envMapIntensity: 1.4,
@@ -396,8 +433,8 @@ export function createStrain(container, opts) {
     group.position.copy(a).addScaledVector(radial, 0.5);
     group.scale.setScalar(big);
     const glass = new THREE.Mesh(podGeo, glassMat);
-    const top = new THREE.Mesh(ringGeo, goldMat);
-    const bottom = new THREE.Mesh(ringGeo, goldMat);
+    const top = new THREE.Mesh(ringGeo, chromeMat);
+    const bottom = new THREE.Mesh(ringGeo, chromeMat);
     top.rotation.x = bottom.rotation.x = Math.PI / 2;
     top.position.y = 0.36;
     bottom.position.y = -0.36;
@@ -469,12 +506,12 @@ export function createStrain(container, opts) {
     particleGeo,
     new THREE.PointsMaterial({
       map: softSprite(),
-      color: 0xd8c4ff,
-      size: 0.11,
+      color: 0xf4f1ea,
+      size: 0.07,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      opacity: 0.55,
+      opacity: 0.32,
       sizeAttenuation: true,
     }),
   );
@@ -495,15 +532,26 @@ export function createStrain(container, opts) {
     return el;
   });
 
-  helix.updateMatrixWorld(true);
-  const macroLook = macroLocal.clone().applyMatrix4(helix.matrixWorld);
-  const wideLook = new THREE.Vector3(0, 0.35, 0).applyMatrix4(helix.matrixWorld);
+  if (!quality.low) {
+    [chromeMesh, goldMesh, glowMesh, rodMesh, coreMesh, shellMesh, crystals].forEach((mesh) => {
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+    });
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 48), new THREE.ShadowMaterial({ opacity: 0.32 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -4.15;
+    floor.receiveShadow = true;
+    scene.add(floor);
+  }
 
   const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 50);
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(container.clientWidth, container.clientHeight), 0.22, 0.3, 0.96);
-  composer.addPass(bloom);
+  let bloom = null;
+  if (!quality.low) {
+    bloom = new UnrealBloomPass(new THREE.Vector2(container.clientWidth, container.clientHeight), 0.08, 0.2, 0.96);
+    composer.addPass(bloom);
+  }
   let bokeh = null;
   if (quality.dof) {
     bokeh = new BokehPass(scene, camera, { focus: 1.2, aperture: 0.00025, maxblur: 0.008 });
@@ -537,7 +585,7 @@ export function createStrain(container, opts) {
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
     composer.setSize(w, h);
-    bloom.setSize(w, h);
+    if (bloom) bloom.setSize(w, h);
   }
   resize();
   const ro = new ResizeObserver(resize);
@@ -609,8 +657,10 @@ export function createStrain(container, opts) {
     const lookT = smooth(0.28, 0.62, zoom);
     const yaw = 0.55 + zoom * 1.35 + orbitYaw;
     const pitch = smooth(0.02, 0.18, zoom) + orbitPitch;
-    const dist = smooth(1.55, 16.8, zoom);
-    const look = macroLook.clone().lerp(wideLook, easeOut(zoom));
+    const dist = smooth(2.15, 14.5, zoom);
+    const macroLook = macroLocal.clone().applyMatrix4(helix.matrixWorld);
+    const wideLook = new THREE.Vector3(0, 0.35, 0).applyMatrix4(helix.matrixWorld);
+    const look = macroLook.lerp(wideLook, easeOut(zoom));
     if (focus) {
       const pod = pods.find((p) => p.creator.slug === focus);
       if (pod) {
@@ -685,7 +735,7 @@ export function createStrain(container, opts) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (!reduce) {
-      purple.intensity = 16 + Math.sin(now * 0.0016) * 3;
+      if (pointers.size === 0) helix.rotation.y += dt * 0.16;
       const pos = particles.geometry.attributes.position;
       for (let i = 0; i < pCount; i++) {
         const y = pos.getY(i) + Math.sin(now * 0.0004 + i) * 0.0015;
