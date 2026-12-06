@@ -1,10 +1,10 @@
 # TechSesh
 
-TechSesh is its own site, the company and the lobby at techsesh.com. It is not a page of SoCleanSocial. The lobby is built around an elongated glass fish tank, with elevators that run up to the sky and down below the floor. Swipe sideways and the room turns:
+TechSesh is its own site, the company and the lobby at techsesh.com. It is not a page of SoCleanSocial. The lobby is one page. Pick a room and that room fills the page:
 
 | Room | What it does |
 |---|---|
-| Lobby | Fish-tank hero, LED lobby screens, stories, a welcome note that sends people to message Dillon |
+| Lobby | Welcome, doors into News, Market, Jackpot and D-BOT, stories, and a note that sends people to message Dillon |
 | Feed | Post with a photo, like, share (copies a link), follow |
 | Millionaire Market | Every new 3D design by category, paid with Dbucks, promo points or a free-print voucher. The wallet shows all three. Your first Dbucks purchase adds 100 Dbucks on us |
 | Jackpot | The only TechSesh game. A free 4-reel card game that uses TechSesh ticket cards in shiny chrome, over an animated ocean with F1 powerboats racing. Four in a row wins and goes to a multiplier round. Major, Minor and Mini are progressive point jackpots. Four F1 Driver and Alfinito's Cove cards wins the Grand: a free print. Card Vault stays in the next room |
@@ -14,7 +14,7 @@ TechSesh is its own site, the company and the lobby at techsesh.com. It is not a
 | Founder | Dillon's stage and studio photos, links to his other projects, members-only videos (Tape One, News Desk), the 30-minute 1-on-1 AI architect sit-down, the $65 one-time DJ AI Skool crash course, and a personal message form |
 | Plans | Premium $5.99/week, Elite $14.99/week and Diamond $25.99/week. Billing starts on day 7. Also DJ AI Skool, creator fees, the free tier, and free access for people with disabilities |
 
-A live Hackaday headline ticker runs across the top. It pauses on hover.
+A live Hackaday headline ticker runs across the top. It pauses on hover, focus, or the Pause button.
 
 ## Files
 
