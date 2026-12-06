@@ -22,8 +22,11 @@
  * stand-in for saves and sales until the Millionaire Marketplace is live.
  * Rank is points, then product count, then name. Higher on the DNA chart is better.
  *
- * PLACEHOLDERS DILLON STILL NEEDS TO CONFIRM:
- * - businesses[] on the vault plaque (names, spelling, and links)
+ * Dillon confirmed the vault plaque on 6 Dec 2026:
+ * SoCleanSocial, SmokeSesh, Millionaire Marketplace, MEGOSHOW.
+ * SmokeSesh still has no public URL.
+ *
+ * STILL PLACEHOLDERS:
  * - Dillon's products, especially the featured invention (highest popularity)
  * - example creators, when real creators join
  */
@@ -394,31 +397,32 @@ export const CREATOR_DNA: CreatorDnaData = {
         },
       ],
       placedItemIds: ["tv-luxury", "surround-premium"],
-      // PLACEHOLDER plaque. Dillon: confirm every name, the MEGOSHOW spelling, and SmokeSesh’s link.
+      // Dillon confirmed these four names, the MEGOSHOW spelling, and the
+      // "Millionaire Marketplace" wording on 6 Dec 2026. SmokeSesh still needs a URL.
       businesses: [
         {
           name: "SoCleanSocial",
           href: "https://socleansocial.com",
-          confirmed: false,
-          note: "Same link as the Founder room. Confirm it belongs on the vault plaque.",
+          confirmed: true,
+          note: "Confirmed. Same link as the Founder room.",
         },
         {
           name: "SmokeSesh",
           href: "",
-          confirmed: false,
-          note: "No public URL is in the project yet. Confirm the name and add the link.",
+          confirmed: true,
+          note: "Name confirmed. No public URL is in the project yet.",
         },
         {
           name: "Millionaire Marketplace",
           href: "#market",
-          confirmed: false,
-          note: "On this site the room is labeled Millionaire Market. Confirm the plaque wording.",
+          confirmed: true,
+          note: "Wording confirmed. On this site the room is labeled Millionaire Market.",
         },
         {
           name: "MEGOSHOW",
           href: "https://megoshow.com",
-          confirmed: false,
-          note: "The Founder room spells this MEGO SHOW. The news tile spells MEGOSHOW. Confirm the plaque spelling.",
+          confirmed: true,
+          note: "Spelling confirmed as MEGOSHOW. The Founder room also says MEGO SHOW.",
         },
       ],
     },

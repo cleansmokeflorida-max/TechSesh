@@ -71,12 +71,12 @@ House links:
 
 `/creator/dillon` redirects to `/#creator/dillon`. The other four houses are labeled examples. They are not real people.
 
-Still for Dillon to confirm in `src/data/creator-dna.ts`:
+Dillon confirmed the plaque on 6 Dec 2026: SoCleanSocial, SmokeSesh, Millionaire Marketplace, and MEGOSHOW. SmokeSesh still has no public URL.
 
-- Plaque names: SoCleanSocial, SmokeSesh, Millionaire Marketplace, MEGOSHOW
-- SmokeSesh has no link yet
-- MEGOSHOW spelling (the Founder room also says MEGO SHOW)
+Still open in `src/data/creator-dna.ts`:
+
 - Dillon’s real bestseller, in place of the placeholder prints (the highest popularity number is the hero invention)
+- The four example houses, when real creators join
 
 Points are `25` per product posted, plus `1` per popularity mark. Popularity stands in for saves and sales until the market is live. Rank is points, then product count, then name. The top rung is rank 1.
 

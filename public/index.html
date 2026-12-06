@@ -1135,7 +1135,10 @@ function plaqueBlock(c){
     const name=href?(href.startsWith('#')?`<a href="${esc(href)}">${esc(b.name)}</a>`:`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(b.name)}</a>`):esc(b.name);
     return `<li>${name}${b.confirmed?'':' <span class="confirm">Confirm</span>'}</li>`;
   }).join('');
-  return `<aside class="plaque" aria-label="Other businesses on the plaque"><p class="plaque-kicker">On the plaque</p><ul>${items}</ul><p class="small">Placeholder names. Dillon still needs to confirm each one. SmokeSesh has no link yet, and the MEGOSHOW spelling is unconfirmed.</p></aside>`;
+  const pending=c.businesses.filter(b=>!b.confirmed);
+  const missing=c.businesses.filter(b=>b.confirmed&&!safeHref(b.href));
+  const note=pending.length?'Placeholder names. Dillon still needs to confirm each one marked Confirm.':(missing.length?`${missing.map(b=>esc(b.name)).join(', ')} ${missing.length===1?'is':'are'} confirmed. The link is not in yet.`:'');
+  return `<aside class="plaque" aria-label="Other businesses on the plaque"><p class="plaque-kicker">On the plaque</p><ul>${items}</ul>${note?`<p class="small">${note}</p>`:''}</aside>`;
 }
 function spotBlock(c,Sub){
   const p=c.featuredProduct;
@@ -1165,7 +1168,7 @@ function houseBlock(c,asPage){
   const Name=asPage?'h2':'h3', Sub=asPage?'h3':'h4', Cat=asPage?'h4':'h5';
   const flag=c.example
     ?'<p class="flag">Example creator. Not a real person. Stats and prints are samples so this house link works.</p>'
-    :'<p class="flag">Featured house. The plaque and the prints are placeholders until Dillon confirms them.</p>';
+    :'<p class="flag">Featured house. The prints are placeholders until real Millionaire Market listings replace them.</p>';
   const kicker=c.example?'Example house':'Founder house';
   return `<article class="house" aria-labelledby="houseName">${heroMedia(c)}<p class="kicker">${kicker}</p><${Name} id="houseName">${esc(c.name)}</${Name}><p class="lede">${esc(c.tagline)}</p>${flag}${statsBlock(c)}${plaqueBlock(c)}${spotBlock(c,Sub)}${printsBlock(c,Sub)}${shopBlock(c,Sub,Cat)}</article>`;
 }
