@@ -5,13 +5,16 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "bundle:dna": "esbuild src/dna-strain.js --bundle --format=esm --outfile=public/js/dna-strain.js --minify"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261202.1",
+    "esbuild": "^0.24.2",
+    "three": "^0.170.0",
     "typescript": "^7.0.2",
     "wrangler": "^4.171.0"
   }
