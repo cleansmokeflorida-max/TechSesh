@@ -10,7 +10,10 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    // /creator and /creator/:slug redirect to the hash route. They must hit
+    // the Worker first, or the asset fallback serves this page under /creator/
+    // and relative images request the wrong path.
+    "run_worker_first": ["/api/*", "/creator", "/creator/*"]
   },
   // Free-trial counters and Dillon's inbox. Create it with:
   //   npx wrangler kv namespace create DBOT_KV

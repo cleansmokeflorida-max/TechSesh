@@ -9,8 +9,15 @@
  *   POST /api/play      one free Jackpot spin, decided on the server
  *   GET  /api/pots      current progressive jackpot values
  *   GET  /api/claims    prize claims to fulfil (needs ADMIN_TOKEN)
+ *   GET  /api/creators       Creator DNA chart, houses, levels, and the item shop
+ *   GET  /api/creators/:slug one Creator DNA house
+ *   GET  /api/house-items    house item tiers (approximate prices, display only)
+ *
+ * Creator DNA is seeded from src/data/creator-dna.ts. It does not read KV
+ * and does not need a secret. Jackpot spins stay in handlePlay.
  */
 import Anthropic from "@anthropic-ai/sdk";
+import { buildCreatorDna, creatorBySlug, CreatorDnaDataError, type PublicCatalog } from "./creator-dna";
 
 interface Env {
   ASSETS: Fetcher;
@@ -53,6 +60,7 @@ const DAY_SECONDS = 86_400;
 const DBOT_SYSTEM = `You are D-BOT, the AI helper on TechSesh, an independent site founded by Dillon Jaager Alfinito ("The Architect"). TechSesh is the company and the site. It is not a page of SoCleanSocial. SoCleanSocial, SmokeSesh, DJ AI Skool, MEGO SHOW, and Chrome Cove are separate projects. You may name them if asked, and you never describe TechSesh as part of them.
 Site facts you can share:
 - TechSesh is one lobby today: Lobby, News Feed, Millionaire Market, Jackpot, Creator, Card Vault, D-BOT, Founder, and Plans. Promo, Chat Lobby, News Feed, and Market are areas of this same lobby. They are not separate sites.
+- Creator DNA: the Creator room is a house for each creator. Dillon's vault is the featured house. Posting products on the Millionaire Market earns points that raise a level and a rank on the DNA chart. Furniture prices are approximate and display-only. They are not a checkout.
 - Memberships: Premium $5.99/week, Elite $14.99/week, Diamond $25.99/week. The first 7 days are free; billing starts on day 7. The full perks list is coming soon, so don't invent perks.
 - Dbucks: store credit for the Millionaire Market, 1 Dbuck = $1. The first Dbucks purchase comes with 100 bonus Dbucks. No cash value, no withdrawals.
 - Jackpot: the only game on TechSesh. A free 4-reel card game with free spins every day and no purchase needed. The server decides every spin. If the server is unreachable, nobody wins anything. Four matching cards in a row wins promo points through a multiplier round, or a membership perk. Major, Minor and Mini are progressive point jackpots. Four F1 Driver and Alfinito's Cove cards wins the Grand: a free print, about 1 in 5,000 spins. No cash prizes, ever. Buying things never adds spins or improves odds.
@@ -326,6 +334,40 @@ async function handleClaims(request: Request, env: Env): Promise<Response> {
   return json({ claims: items.filter(Boolean).reverse(), more: !list.list_complete });
 }
 
+let creatorCatalog: PublicCatalog | null = null;
+
+/** Static seed. No KV, so the houses render with no secrets configured. */
+function creatorCatalogOrThrow(): PublicCatalog {
+  if (!creatorCatalog) creatorCatalog = buildCreatorDna();
+  return creatorCatalog;
+}
+
+function handleCreatorDna(pathname: string, method: string): Response {
+  if (method !== "GET" && method !== "HEAD") throw new HttpError(405, "Use GET");
+  let catalog: PublicCatalog;
+  try {
+    catalog = creatorCatalogOrThrow();
+  } catch (err) {
+    if (err instanceof CreatorDnaDataError) {
+      console.error("Creator DNA data", err.message);
+      return json({ error: "Creator DNA data needs a fix in src/data/creator-dna.ts" }, 500);
+    }
+    throw err;
+  }
+  const cache = { "cache-control": "public, max-age=60" };
+  if (pathname === "/api/house-items") {
+    return json({ priceNote: catalog.priceNote, editFile: catalog.editFile, categories: catalog.categories }, 200, cache);
+  }
+  const house = pathname.match(/^\/api\/creators\/([a-z0-9-]+)$/i);
+  if (house) {
+    const creator = creatorBySlug(catalog, house[1]);
+    if (!creator) return json({ error: "No creator house with that name" }, 404);
+    return json({ creator, categories: catalog.categories, chart: catalog.chart, priceNote: catalog.priceNote, rules: catalog.rules }, 200, cache);
+  }
+  if (pathname === "/api/creators") return json(catalog, 200, cache);
+  return json({ error: "Not found" }, 404);
+}
+
 async function handleFeed(): Promise<Response> {
   const res = await fetch("https://hackaday.com/feed/", {
     headers: { "user-agent": "TechSesh/1.0 (+https://techsesh.com)" },
@@ -345,9 +387,27 @@ async function handleFeed(): Promise<Response> {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const { pathname } = new URL(request.url);
-    if (!pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    const url = new URL(request.url);
+    const { pathname } = url;
+    // Hash links are the real routes (/#creator/dillon). A path link still
+    // lands on the lobby, because relative images break under /creator/.
+    // The fragment is for the browser; servers that drop it still open the feed.
+    if (!pathname.startsWith("/api/")) {
+      const housePath = pathname.match(/^\/creator(?:\/([A-Za-z0-9-]+))?\/?$/);
+      if (housePath && (request.method === "GET" || request.method === "HEAD")) {
+        const slug = housePath[1] ? housePath[1].toLowerCase() : "";
+        url.pathname = "/";
+        // `dna` survives if a client drops the fragment on redirect.
+        url.search = `?dna=${encodeURIComponent(slug)}`;
+        url.hash = slug ? `creator/${slug}` : "creator";
+        return Response.redirect(url.toString(), 302);
+      }
+      return env.ASSETS.fetch(request);
+    }
     try {
+      if (pathname === "/api/creators" || pathname === "/api/house-items" || /^\/api\/creators\/[a-z0-9-]+$/i.test(pathname)) {
+        return handleCreatorDna(pathname, request.method);
+      }
       switch (pathname) {
         case "/api/dbot":
           return await handleDbot(request, env);

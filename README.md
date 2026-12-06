@@ -8,7 +8,7 @@ TechSesh is its own site, the company and the lobby at techsesh.com. It is not a
 | Feed | Post with a photo, like, share (copies a link), follow |
 | Millionaire Market | Every new 3D design by category, paid with Dbucks, promo points or a free-print voucher. The wallet shows all three. Your first Dbucks purchase adds 100 Dbucks on us |
 | Jackpot | The only TechSesh game. A free 4-reel card game that uses TechSesh ticket cards in shiny chrome, over an animated ocean with F1 powerboats racing. Four in a row wins and goes to a multiplier round. Major, Minor and Mini are progressive point jackpots. Four F1 Driver and Alfinito's Cove cards wins the Grand: a free print. Card Vault stays in the next room |
-| Creator | Profile with followers, likes and shares, a top 5 best friends list, and a creator block to upload a 3D file and sell it. It shows the 3% fee live |
+| Creator | Creator DNA houses. Dillon’s vault is the featured house: fly-through, plaque, level and points, a hero invention, and a display-only item shop. A DNA chart ranks the houses. Each house has its own link. The shelf (name, best friends, upload) stays folded at the bottom |
 | Card Vault | Football mode, 100 free starter credits, photo scan and pre-grade by D-BOT, and the vault grid |
 | D-BOT | Real Claude-powered chat with a free daily trial |
 | Founder | Dillon's stage and studio photos, links to his other projects, members-only videos (Tape One, News Desk), the 30-minute 1-on-1 AI architect sit-down, the $65 one-time DJ AI Skool crash course, and a personal message form |
@@ -23,8 +23,11 @@ public/index.html   the whole front end (one file, no build step)
 public/favicon.svg  site icon
 public/_headers     security headers for the static site
 public/img/         photos, posters, lobby video and the ticket card art (tickets/)
+public/img/creator/ Dillon’s vault still (vault.png) and the 8 second fly-through (vault.mp4)
+src/data/creator-dna.ts  editable Creator DNA houses, plaque, levels, and approximate prices
+src/creator-dna.ts  turns that file into ranks, levels, and the shop order
 src/index.ts        Cloudflare Worker: /api/dbot, /api/grade, /api/contact, /api/messages, /api/feed,
-                    /api/play, /api/pots, /api/claims
+                    /api/play, /api/pots, /api/claims, /api/creators, /api/creators/:slug, /api/house-items
 wrangler.jsonc      Worker config
 ```
 
@@ -50,6 +53,32 @@ Local test: copy `.dev.vars.example` to `.dev.vars`, fill it in, then run `npm r
 ```bash
 curl https://YOUR-DOMAIN/api/messages -H "authorization: Bearer YOUR_ADMIN_TOKEN"
 ```
+
+## Creator DNA
+
+The Creator room is a house for each creator. Dillon’s vault is first. The page loads `GET /api/creators`, which does not use KV and does not need a secret. Edit `src/data/creator-dna.ts` to change prices, level names, the plaque, and the sample houses.
+
+Prices are approximate US retail ranges as of December 2026. They are not quotes and not a checkout. “Show in this house” only changes a preview stored on the visitor’s device.
+
+House links:
+
+- `/#creator` the feed, with Dillon’s vault first
+- `/#creator/dillon`
+- `/#creator/nova-circuit`
+- `/#creator/cabin-theory`
+- `/#creator/bench-filament`
+- `/#creator/signal-helmet`
+
+`/creator/dillon` redirects to `/#creator/dillon`. The other four houses are labeled examples. They are not real people.
+
+Still for Dillon to confirm in `src/data/creator-dna.ts`:
+
+- Plaque names: SoCleanSocial, SmokeSesh, Millionaire Marketplace, MEGOSHOW
+- SmokeSesh has no link yet
+- MEGOSHOW spelling (the Founder room also says MEGO SHOW)
+- Dillon’s real bestseller, in place of the placeholder prints (the highest popularity number is the hero invention)
+
+Points are `25` per product posted, plus `1` per popularity mark. Popularity stands in for saves and sales until the market is live. Rank is points, then product count, then name. The top rung is rank 1.
 
 ## Jackpot
 

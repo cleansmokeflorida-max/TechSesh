@@ -224,6 +224,98 @@ header{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;
 .sheet{position:fixed;inset:0;background:rgba(2,8,10,.72);display:none;place-items:end center;z-index:15;padding:12px}
 .sheet.on{display:grid}
 .sheet .card{width:min(460px,100%);margin-bottom:max(12px,env(safe-area-inset-bottom))}
+/* Creator DNA. Scoped so the lobby, market, and Jackpot keep their own colors. */
+#creator{--dna:#c084fc;--chrome:#e8edf5;--gold:#f3d78a;background:
+  radial-gradient(1000px 420px at 90% -10%,rgba(124,58,237,.38),transparent 60%),
+  radial-gradient(800px 380px at -10% 30%,rgba(88,28,135,.34),transparent 55%),
+  #07060f;color:#f7f4ff;overflow-x:clip}
+#creator .muted{color:#ddd4f0}
+#creator .lede{color:#ddd4f0}
+#creator a{color:#f6e3a4}
+#creator a:hover{color:#fff}
+#creator :focus-visible{outline:2px solid #f6e3a4;outline-offset:3px}
+#creator h2,#creator h3,#creator h4{scroll-margin-top:96px}
+#creator code{font-size:13px;color:#f6e3a4}
+.dna-intro{display:block;position:static;margin:0 0 18px;padding:0;background:none;border:0;backdrop-filter:none}
+.dna-intro .lede{max-width:42em}
+#creator .kicker{color:#edd9ff}
+#houseName{font-size:clamp(28px,4vw,44px)}
+.house{min-width:0;padding:16px;border-radius:28px;border:1px solid rgba(224,196,255,.38);background:
+  linear-gradient(180deg,rgba(255,255,255,.05),transparent 26%),
+  linear-gradient(145deg,rgba(124,58,237,.18),rgba(8,6,16,.15) 42%),
+  #100c1a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 24px 70px rgba(0,0,0,.4)}
+.flag{margin:0 0 12px;padding:8px 12px;border-radius:12px;border:1px solid rgba(243,215,138,.6);background:rgba(243,215,138,.1);color:#f8e7b8;font-size:14px}
+.confirm{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;border:1px solid #f3d78a;color:#f8e7b8;font-family:Inter,sans-serif;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle}
+.dna-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 8px}
+.dna-stats div{background:rgba(8,6,16,.55);border:1px solid rgba(224,196,255,.3);border-radius:14px;padding:12px}
+.dna-stats dt{font-size:13px;color:#ddd4f0}
+.dna-stats dd{margin:2px 0 0;font-family:Unbounded,sans-serif;font-size:clamp(16px,2.4vw,22px);color:#fff}
+.lvl{height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0}
+.lvl span{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#f3d78a);border-radius:inherit}
+.dna-film{margin:0 0 16px}
+.dna-frame{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#05030a;box-shadow:0 0 0 1px #f7f8fb,0 0 0 7px #9aa3b2,0 0 0 8px rgba(255,255,255,.85),0 0 42px rgba(168,85,247,.4)}
+.dna-frame img,.dna-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.dna-frame video{opacity:0}
+.dna-frame video.is-on{opacity:1}
+.dna-toggle{position:absolute;z-index:2;left:12px;bottom:12px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #f3d78a;background:rgba(8,6,16,.82);color:#fff;cursor:pointer;font-weight:600}
+.dna-film figcaption{margin-top:8px;color:#ddd4f0;font-size:13px}
+.plaque{margin:14px 0;padding:16px 18px;border-radius:16px;color:#f8e7b8;background:linear-gradient(160deg,#4a3514,#16110c 46%,#6a5420);border:1px solid #f3d78a;box-shadow:inset 0 0 0 1px rgba(255,236,190,.35)}
+.plaque-kicker{margin:0;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:#f3d78a}
+.plaque ul{list-style:none;margin:8px 0;padding:0}
+.plaque li{padding:8px 0;border-bottom:1px solid rgba(248,231,184,.28);font-family:Unbounded,sans-serif}
+.plaque a{color:#fff6d8}
+.plaque .small{color:#f8e7b8}
+.spot{margin:16px 0;padding:16px 18px;border-radius:18px;border:1px solid rgba(224,196,255,.5);background:
+  radial-gradient(420px 140px at 8% 0%,rgba(192,132,252,.4),transparent 70%),
+  linear-gradient(180deg,rgba(255,255,255,.05),rgba(8,6,16,.25)),#140e22;box-shadow:inset 0 0 32px rgba(124,58,237,.25)}
+.spot h3,.spot h4{font-size:clamp(26px,4vw,40px);margin-bottom:8px}
+.spot-stat b{font-family:Unbounded,sans-serif;color:#f3d78a}
+.prints{list-style:none;margin:0;padding:0}
+.prints li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid rgba(224,196,255,.2)}
+.shop{margin-top:8px}
+#creator h4,#creator h5,.cat-label{font-family:Unbounded,Inter,sans-serif}
+.cat-label{margin:18px 0 8px;font-size:18px}
+.shop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sku{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px;border-radius:16px;border:1px solid rgba(224,196,255,.28);background:#120d1c}
+.sku[data-on="true"]{border-color:#f3d78a;box-shadow:inset 0 0 0 1px #f3d78a}
+.tier{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#efe2ff}
+.sku-name{margin:0;font-family:Unbounded,sans-serif;font-size:16px}
+.price{margin:0;font-family:Unbounded,sans-serif;font-size:22px;color:#f3d78a}
+.price span{font-family:Inter,sans-serif;font-size:12px;font-weight:600;color:#f8e7b8}
+.range{margin:0;color:#f8e7b8;font-size:14px}
+#creator .btn.dna{background:transparent;border-color:rgba(243,215,138,.75);color:#f8e7b8}
+#creator .btn.dna[aria-pressed="true"]{background:#f3d78a;color:#1b1205;border-color:#f3d78a}
+.dna-lower{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start;margin-top:22px}
+.chart,.link-card{min-width:0}
+.chart-board{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:stretch;padding-left:4px}
+.helix-svg{width:76px;height:100%;display:block;overflow:visible}
+.helix-svg .strand{stroke-dasharray:7 11;filter:drop-shadow(0 0 3px rgba(192,132,252,.95));animation:helixflow 16s linear infinite}
+@keyframes helixflow{to{stroke-dashoffset:-180}}
+.rungs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rung{display:flex;gap:10px;align-items:center;min-height:64px;padding:8px 12px;border-radius:16px;text-decoration:none;color:#f7f4ff;border:1px solid rgba(224,196,255,.3);background:rgba(16,10,28,.78)}
+#creator a.rung{color:#f7f4ff;text-decoration:none}
+#creator a.rung:hover{color:#fff;border-color:#f3d78a;box-shadow:0 0 22px rgba(192,132,252,.35)}
+.rung-rank{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:Unbounded,sans-serif;background:radial-gradient(circle at 35% 30%,#fff,#d5dbe6 42%,#6d7582);color:#12151c}
+.rung-rank.top{background:radial-gradient(circle at 35% 30%,#fff9df,#f3d78a 46%,#8a5a12);color:#1b1205;box-shadow:0 0 16px rgba(243,215,138,.85)}
+.rung-name{display:block;font-weight:600}
+.rung-meta{display:block;color:#ddd4f0;font-size:13px}
+.house-links{display:grid;gap:12px}
+.link-card{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:18px;border:1px solid rgba(224,196,255,.32);background:rgba(16,10,28,.72)}
+#creator a.btn{display:inline-flex;align-items:center;text-decoration:none;color:#1b1205;background:#f3d78a;border-color:#f3d78a}
+#creator a.btn:hover{color:#1b1205}
+.link-card .btn{margin-top:auto;align-self:flex-start}
+#yourShelf{margin-top:22px;background:#140f22;border-color:rgba(224,196,255,.28)}
+#yourShelf summary{cursor:pointer;font-family:Unbounded,sans-serif;min-height:44px;display:flex;align-items:center}
+#creator input,#creator select,#creator textarea{background:#0c0914;border-color:rgba(224,196,255,.3);color:#f7f4ff}
+@media(max-width:1000px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+  .dna-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dna-lower{grid-template-columns:minmax(0,1fr)}
+  .chart-board{grid-template-columns:56px minmax(0,1fr);padding-left:0}
+  .helix-svg{width:56px}
+  .dna-frame{box-shadow:0 0 0 1px #f7f8fb,0 0 0 4px #9aa3b2,0 0 0 5px rgba(255,255,255,.85),0 0 28px rgba(168,85,247,.4)}
+}
+@media(max-width:560px){.shop-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:800px){
   .doors,.screens,.grid2,.scan,.fhero{grid-template-columns:minmax(0,1fr)}
   .wallet{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -327,8 +419,10 @@ header{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;
 </section>
 
 <section class="room" id="creator" role="tabpanel" aria-labelledby="tab-creator" hidden>
-  <div class="stage">
-    <h2>Your creator page</h2>
+  <div class="stage dna-stage">
+    <div id="dnaRoot"></div>
+    <details class="card" id="yourShelf">
+      <summary>Your shelf: name, friends, and a print to list</summary>
     <div class="grid2">
       <div class="card">
         <div class="prof"><div class="ava" id="meAva">Y</div><div style="flex:1;min-width:180px"><label for="meName" style="margin-top:0">Display name</label><input id="meName" maxlength="40" placeholder="Your name"></div></div>
@@ -350,6 +444,7 @@ header{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;
         <h3>Your shelf</h3><ul class="shelf" id="shelf"></ul>
       </form>
     </div>
+    </details>
   </div>
 </section>
 
@@ -595,9 +690,25 @@ $('#tickPause').onclick=e=>{const btn=e.currentTarget;const on=btn.getAttribute(
 
 $('#tabs').innerHTML=ROOMS.map(([id,l],i)=>`<button type="button" role="tab" id="tab-${id}" aria-controls="${id}" aria-selected="${i===0}" data-goto="${id}">${l}</button>`).join('');
 let cur=0;
-function go(id){const i=ROOMS.findIndex(r=>r[0]===id);if(i<0)return;cur=i;document.querySelectorAll('.room').forEach((room,j)=>{const on=j===i;room.hidden=!on;room.toggleAttribute('inert',!on)});document.querySelectorAll('#tabs button').forEach((b,j)=>b.setAttribute('aria-selected',String(j===i)));const tab=document.getElementById('tab-'+id);if(tab)tab.scrollIntoView({block:'nearest',inline:'center'});document.title=ROOMS[i][1]+' · TechSesh';if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);scrollTo({top:0,behavior:reduce?'auto':'smooth'});if(id==='slots')requestAnimationFrame(()=>{try{setCell()}catch(e){}})}
+let dnaSlug='',dnaData=null,dnaError='',dnaPromise=null,dnaFocus=false;
+function pauseVault(){const v=document.querySelector('#creator video');if(v)v.pause()}
+function go(id,slugOpt){
+  const i=ROOMS.findIndex(r=>r[0]===id);if(i<0)return;
+  const slug=id==='creator'?String(slugOpt||'').replace(/^\/+|\/+$/g,'').toLowerCase():'';
+  dnaSlug=slug;cur=i;
+  document.querySelectorAll('.room').forEach((room,j)=>{const on=j===i;room.hidden=!on;room.toggleAttribute('inert',!on)});
+  document.querySelectorAll('#tabs button').forEach((b,j)=>b.setAttribute('aria-selected',String(j===i)));
+  const tab=document.getElementById('tab-'+id);if(tab)tab.scrollIntoView({block:'nearest',inline:'center'});
+  const hash=slug?'#creator/'+slug:'#'+id;
+  if(location.hash!==hash)history.replaceState(null,'',hash);
+  document.title=ROOMS[i][1]+' · TechSesh';
+  scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+  if(id==='slots')requestAnimationFrame(()=>{try{setCell()}catch(e){}});
+  if(id==='creator'){const had=!!dnaData;renderDna();if(!had)ensureDna().then(()=>{if(!$('#creator').hidden&&dnaSlug===slug)renderDna()})}
+  else pauseVault();
+}
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-goto]');if(g){e.preventDefault();closeSheet();go(g.dataset.goto)}
+  const g=e.target.closest('[data-goto]');if(g){e.preventDefault();closeSheet();go(g.dataset.goto);if(g.dataset.shelf){const d=$('#yourShelf');if(d){d.open=true;setTimeout(()=>d.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),60)}}}
   const l=e.target.closest('[data-link]');if(l){e.preventDefault();openLink(l.dataset.link,l.textContent.trim())}
   const j=e.target.closest('[data-jump]');if(j){e.preventDefault();const t=document.getElementById(j.dataset.jump);if(t){t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});const f=t.querySelector('input,textarea');if(f)setTimeout(()=>f.focus({preventScroll:true}),300)}}
 });
@@ -605,7 +716,35 @@ $('#prevRoom').onclick=()=>go(ROOMS[(cur-1+ROOMS.length)%ROOMS.length][0]);
 $('#nextRoom').onclick=()=>go(ROOMS[(cur+1)%ROOMS.length][0]);
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')$('#nextRoom').click();if(e.key==='ArrowLeft')$('#prevRoom').click();if(e.key==='Escape'){closeSheet();closeBig()}});
 function areaFromHost(){let originHost='';try{originHost=new URL(CONFIG.siteUrl).hostname}catch(e){return null}const host=location.hostname;if(!originHost||host===originHost||!host.endsWith('.'+originHost))return null;const sub=host.slice(0,-(originHost.length+1));if(!sub||sub.includes('.'))return null;return AREAS.find(a=>a.host===sub)||null}
-function fromHash(){const id=location.hash.slice(1);if(ROOMS.some(r=>r[0]===id)){go(id);return}const area=areaFromHost();go(area?area.room:'lobby')}
+function readRoute(){
+  let raw='';
+  try{raw=decodeURIComponent(location.hash.replace(/^#/,''))}catch(e){raw=location.hash.replace(/^#/,'')}
+  const cut=raw.indexOf('/');
+  const id=(cut<0?raw:raw.slice(0,cut)).toLowerCase();
+  const slug=cut<0?'':raw.slice(cut+1).replace(/^\/+|\/+$/g,'').toLowerCase();
+  return {id,slug};
+}
+function fromHash(){
+  const path=(location.pathname.replace(/\/+$/,'')||'/');
+  const pathHouse=path.match(/^\/creator(?:\/([^/]+))?$/);
+  if(pathHouse){
+    const extra=pathHouse[1]?'/'+pathHouse[1].toLowerCase():'';
+    location.replace('/#creator'+extra);
+    return;
+  }
+  const dnaQ=new URLSearchParams(location.search).get('dna');
+  if(dnaQ!==null && !location.hash.startsWith('#creator')){
+    const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(dnaQ)?dnaQ:'';
+    history.replaceState(null,'','/#creator'+(slug?'/'+slug:''));
+  }else if(new URLSearchParams(location.search).has('dna') && location.hash.startsWith('#creator')){
+    history.replaceState(null,'','/'+location.hash);
+  }
+  const route=readRoute();
+  if(route.id==='creator'&&route.slug)dnaFocus=true;
+  if(ROOMS.some(r=>r[0]===route.id)){go(route.id,route.slug);return}
+  const area=areaFromHost();
+  go(area?area.room:'lobby');
+}
 addEventListener('hashchange',fromHash);
 
 /* ---------- people, stories, lobby screens ---------- */
@@ -927,9 +1066,191 @@ $('#planGrid').innerHTML=[
  {cls:'',h:'Free',big:'$0',l:[CONFIG.freeMessages+' D-BOT messages a day',CONFIG.freePlays+' free Jackpot plays a day',CONFIG.startCredits+' card vault credits to start','Browse, post, follow and download free designs'],b:['Talk to D-BOT','dbot',1]},
  ...CONFIG.tiers.map((t,i)=>({cls:t.id,h:t.name,big:`$${t.price.toFixed(2)}<small>/week</small>`,l:['7 days free, then billed weekly','Full perks list coming soon'],b:[`Start ${t.name}`,`tiers.${i}.url`,0]})),
  {cls:'',h:'DJ AI Skool',big:'$'+CONFIG.classPrice+'<small> one-time</small>',l:['Under-15-minute crash course video','Copy-and-paste prompts and software links','Free community on Skool','Separate from TechSesh memberships'],b:['Go to Skool','skoolUrl',0]},
- {cls:'',h:'Creators',big:'3%<small> fee</small>',l:['Free to list in the Millionaire Market','3% service fee only on sales over 1 Dbuck','You keep 97%, and 100% at 1 Dbuck or less'],b:['Open your shelf','creator',1]}
+ {cls:'',h:'Creators',big:'3%<small> fee</small>',l:['Free to list in the Millionaire Market','3% service fee only on sales over 1 Dbuck','You keep 97%, and 100% at 1 Dbuck or less'],b:['Open your shelf','creator',1,1]}
 ].map(p=>`<div class="card plan ${p.cls}"><h3 style="margin:0">${p.h}</h3><span class="big">${p.big}</span><ul>${p.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
- <button class="btn ${p.cls==='diamond'?'go':p.cls?'glass':''}" ${p.b[2]?`data-goto="${p.b[1]}"`:`data-link="${p.b[1]}"`}>${p.b[0]}</button></div>`).join('');
+ <button class="btn ${p.cls==='diamond'?'go':p.cls?'glass':''}" ${p.b[2]?`data-goto="${p.b[1]}"`:`data-link="${p.b[1]}"`}${p.b[3]?' data-shelf="1"':''}>${p.b[0]}</button></div>`).join('');
+
+/* ---------- Creator DNA houses ---------- */
+/* Houses, points, and prices come from GET /api/creators (src/data/creator-dna.ts). */
+const TIER_NAME={luxury:'Luxury',premium:'Premium',mid:'Mid',entry:'Entry'};
+function dnaNum(n){return Number(n).toLocaleString('en-US')}
+function dnaUsd(n){return Number(n).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})}
+function safeHref(href){
+  const h=String(href||'').trim();
+  if(/^#[a-z0-9-]+$/.test(h))return h;
+  try{const u=new URL(h);if(u.protocol==='https:')return u.href}catch(e){}
+  return '';
+}
+function safeAsset(p){
+  const s=String(p||'');
+  return /^img\/[a-z0-9./-]+$/.test(s)&&!s.includes('..')?s:'';
+}
+function placeBag(){return store.get('dnaPlace',{add:{},remove:{}})}
+function isPlaced(slug,id,seed){
+  const bag=placeBag();
+  if((bag.remove[slug]||[]).includes(id))return false;
+  if((bag.add[slug]||[]).includes(id))return true;
+  return (seed||[]).includes(id);
+}
+function togglePlace(slug,id,seed){
+  const bag=placeBag();
+  const add=new Set(bag.add[slug]||[]);
+  const remove=new Set(bag.remove[slug]||[]);
+  if(isPlaced(slug,id,seed)){add.delete(id);if((seed||[]).includes(id))remove.add(id)}
+  else{remove.delete(id);if(!(seed||[]).includes(id))add.add(id)}
+  bag.add[slug]=[...add];bag.remove[slug]=[...remove];
+  store.set('dnaPlace',bag);
+}
+function helixSvg(n){
+  const h=Math.max(n*76,76), mid=36, amp=18, steps=Math.max(n*14,14);
+  let a='',b='';
+  for(let i=0;i<=steps;i++){
+    const t=i/steps, y=12+t*(h-24), wave=Math.sin(t*Math.PI*n);
+    a+=(i?'L':'M')+(mid+wave*amp).toFixed(1)+' '+y.toFixed(1)+' ';
+    b+=(i?'L':'M')+(mid-wave*amp).toFixed(1)+' '+y.toFixed(1)+' ';
+  }
+  const nodes=Array.from({length:n},(_,i)=>{
+    const t=(i+0.5)/n, y=12+t*(h-24), wave=Math.sin(t*Math.PI*n);
+    const x=mid+wave*amp, gold=i===0;
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${gold?5.5:3.6}" fill="${gold?'#f3d78a':'#f4f0ff'}"/>`;
+  }).join('');
+  return `<svg class="helix-svg" viewBox="0 0 72 ${h}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="strand" d="${a}" fill="none" stroke="#c084fc" stroke-width="3"/><path class="strand" d="${b}" fill="none" stroke="#e8edf5" stroke-width="2" opacity=".9"/>${nodes}</svg>`;
+}
+function heroMedia(c){
+  if(!c.hero)return '';
+  const poster=safeAsset(c.hero.poster), video=safeAsset(c.hero.video||'');
+  if(!poster)return '';
+  const film=video?`<video id="vaultFilm" poster="${esc(poster)}" data-src="${esc(video)}" muted loop playsinline preload="none" width="1280" height="720" aria-label="${esc(c.hero.videoLabel||c.hero.posterAlt)}" aria-hidden="true"></video><button type="button" class="dna-toggle" aria-pressed="false" aria-controls="vaultFilm">Play fly-through</button>`:'';
+  return `<figure class="dna-film" data-vault><div class="dna-frame"><img src="${esc(poster)}" alt="${esc(c.hero.posterAlt||'')}" width="1280" height="720" decoding="async" fetchpriority="high">${film}</div><figcaption id="vaultCaption">${esc(c.hero.videoLabel||'House still.')}</figcaption></figure>`;
+}
+function statsBlock(c){
+  const total=dnaData.chart.length;
+  const next=c.nextLevel?`${dnaNum(c.nextLevel.pointsNeeded)} points to ${esc(c.nextLevel.title)}, level ${c.nextLevel.level}.`:'Apex. The top level.';
+  return `<dl class="dna-stats"><div><dt>Level</dt><dd>${c.level} · ${esc(c.levelTitle)}</dd></div><div><dt>DNA points</dt><dd>${dnaNum(c.points)}</dd></div><div><dt>Products</dt><dd>${c.productCount}</dd></div><div><dt>Chart rank</dt><dd>${c.rank} of ${total}</dd></div></dl><div class="lvl" aria-hidden="true"><span style="width:${Math.round(Number(c.levelProgress)*100)}%"></span></div><p class="muted small">${next}</p>`;
+}
+function plaqueBlock(c){
+  if(!c.businesses||!c.businesses.length)return '';
+  const items=c.businesses.map(b=>{
+    const href=safeHref(b.href);
+    const name=href?(href.startsWith('#')?`<a href="${esc(href)}">${esc(b.name)}</a>`:`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(b.name)}</a>`):esc(b.name);
+    return `<li>${name}${b.confirmed?'':' <span class="confirm">Confirm</span>'}</li>`;
+  }).join('');
+  return `<aside class="plaque" aria-label="Other businesses on the plaque"><p class="plaque-kicker">On the plaque</p><ul>${items}</ul><p class="small">Placeholder names. Dillon still needs to confirm each one. SmokeSesh has no link yet, and the MEGOSHOW spelling is unconfirmed.</p></aside>`;
+}
+function spotBlock(c,Sub){
+  const p=c.featuredProduct;
+  const flag=p.placeholder?'<p class="flag">Placeholder. Not a live Millionaire Market listing yet.</p>':(c.example?'<p class="flag">Sample listing. Not a real product.</p>':'');
+  return `<section class="spot" aria-labelledby="spotTitle"><p class="kicker">Most popular invention</p><${Sub} id="spotTitle">${esc(p.name)}</${Sub}>${flag}<p>${esc(p.blurb)}</p><p class="spot-stat"><b>${dnaNum(p.popularity)}</b> popularity · <b>${dnaNum(p.points)}</b> DNA points from this print</p></section>`;
+}
+function printsBlock(c,Sub){
+  const rows=c.products.map(p=>`<li><span>${esc(p.name)}${p.featured?' <span class="confirm">Featured</span>':''}${p.placeholder?' <span class="confirm">Placeholder</span>':''}</span><span class="muted">${dnaNum(p.popularity)} popularity · ${dnaNum(p.points)} pts</span></li>`).join('');
+  const note=c.example?'Sample prints, not live Millionaire Market listings.':'Placeholder prints, not live Millionaire Market listings yet. Posting a product is what earns the points.';
+  return `<${Sub} class="prints-title">Prints in this house</${Sub}><ul class="prints">${rows}</ul><p class="muted small">${note}</p>`;
+}
+function shopBlock(c,Sub,Cat){
+  const seed=c.placedItemIds||[];
+  let shown=0;
+  const cats=dnaData.categories.map(cat=>{
+    const cards=cat.items.map(item=>{
+      const on=isPlaced(c.slug,item.id,seed);
+      if(on)shown++;
+      const verb=on?'Remove':'Show';
+      return `<article class="sku" data-on="${on?'true':'false'}"><p class="tier">${esc(TIER_NAME[item.tier]||item.tier)}</p><p class="sku-name">${esc(item.name)}</p><p class="price">${dnaUsd(item.price)} <span>typical</span></p><p class="range">${esc(item.range)}</p><p class="muted small">${esc(item.blurb)}</p><button type="button" class="btn dna" data-place="${esc(item.id)}" data-slug="${esc(c.slug)}" data-name="${esc(item.name)}" aria-pressed="${on?'true':'false'}" aria-label="${verb} ${esc(item.name)} in this house. Display only, no charge.">${on?'Showing in this house':'Show in this house'}</button></article>`;
+    }).join('');
+    return `<section class="shop-cat" aria-labelledby="cat-${esc(c.slug)}-${esc(cat.id)}"><${Cat} class="cat-label" id="cat-${esc(c.slug)}-${esc(cat.id)}">${esc(cat.label)}</${Cat}><div class="shop-grid">${cards}</div></section>`;
+  }).join('');
+  return `<section class="shop" aria-labelledby="shopTitle"><${Sub} id="shopTitle">House pieces</${Sub}><p class="muted">${esc(dnaData.priceNote)}</p><p class="muted small" id="placeCount">${shown} ${shown===1?'piece':'pieces'} showing in this house.</p>${cats}<p class="muted small">Listed from the highest price to the lowest in each category. Dillon can change every number in <code>${esc(dnaData.editFile)}</code>.</p></section>`;
+}
+function houseBlock(c,asPage){
+  const Name=asPage?'h2':'h3', Sub=asPage?'h3':'h4', Cat=asPage?'h4':'h5';
+  const flag=c.example
+    ?'<p class="flag">Example creator. Not a real person. Stats and prints are samples so this house link works.</p>'
+    :'<p class="flag">Featured house. The plaque and the prints are placeholders until Dillon confirms them.</p>';
+  const kicker=c.example?'Example house':'Founder house';
+  return `<article class="house" aria-labelledby="houseName">${heroMedia(c)}<p class="kicker">${kicker}</p><${Name} id="houseName">${esc(c.name)}</${Name}><p class="lede">${esc(c.tagline)}</p>${flag}${statsBlock(c)}${plaqueBlock(c)}${spotBlock(c,Sub)}${printsBlock(c,Sub)}${shopBlock(c,Sub,Cat)}</article>`;
+}
+function chartBlock(){
+  const rows=dnaData.chart.map(row=>`<li><a class="rung" href="#creator/${esc(row.slug)}"><span class="rung-rank${row.rank===1?' top':''}">${row.rank}</span><span class="rung-body"><span class="rung-name">${esc(row.name)}${row.example?' <span class="confirm">Example</span>':''}</span><span class="rung-meta">Level ${row.level} ${esc(row.levelTitle)} · ${dnaNum(row.points)} pts · ${row.productCount} products</span></span></a></li>`).join('');
+  return `<section class="chart" aria-labelledby="dnaChartTitle"><h3 id="dnaChartTitle">DNA chart</h3><p class="muted small">${esc(dnaData.rules)} The top rung is rank 1.</p><div class="chart-board">${helixSvg(dnaData.chart.length)}<ol class="rungs">${rows}</ol></div></section>`;
+}
+function cardsBlock(){
+  const others=dnaData.creators.filter(c=>!c.featured).slice().sort((a,b)=>a.rank-b.rank);
+  const cards=others.map(c=>`<article class="link-card"><p class="flag">Example creator. Not a real person.</p><h3>${esc(c.name)}</h3><p class="muted">${esc(c.tagline)}</p><p>Level ${c.level} ${esc(c.levelTitle)} · Rank ${c.rank} · ${dnaNum(c.points)} pts · ${c.productCount} products</p><p>Featured invention: ${esc(c.featuredProduct.name)}</p><a class="btn" href="#creator/${esc(c.slug)}">Open this house</a></article>`).join('');
+  return `<section aria-labelledby="otherHouses"><h3 id="otherHouses">Other houses</h3><div class="house-links">${cards}</div></section>`;
+}
+function feedPage(){
+  const featured=dnaData.creators.find(c=>c.featured)||dnaData.creators[0];
+  return `<div class="dna-intro"><p class="kicker">Creator DNA</p><h2>Houses on the helix</h2><p class="lede">Every creator has a house for what they post on the Millionaire Marketplace. Products earn points, points raise a level, and the DNA chart ranks the houses. Dillon’s vault is first.</p></div>${houseBlock(featured,false)}<div class="dna-lower">${chartBlock()}${cardsBlock()}</div>`;
+}
+function housePage(c){
+  return `<p class="back"><a href="#creator">All Creator DNA houses</a></p>${houseBlock(c,true)}<p class="muted small"><a href="#creator">See the DNA chart</a>. Rank ${c.rank} of ${dnaData.chart.length}.</p>`;
+}
+function renderDna(){
+  const root=$('#dnaRoot');if(!root)return;
+  if(!dnaData){
+    root.innerHTML=dnaError
+      ?`<p class="kicker">Creator DNA</p><h2>Houses on the helix</h2><p class="muted">${esc(dnaError)}</p><p><button type="button" class="btn" id="dnaRetry">Try again</button></p>`
+      :`<p class="kicker">Creator DNA</p><h2>Houses on the helix</h2><p class="muted">Loading houses…</p>`;
+    const retry=$('#dnaRetry');
+    if(retry)retry.onclick=()=>{dnaPromise=null;dnaError='';renderDna();ensureDna().then(()=>{if(!$('#creator').hidden)renderDna()})};
+    return;
+  }
+  const creator=dnaSlug?dnaData.creators.find(c=>c.slug===dnaSlug):null;
+  if(dnaSlug&&!creator){root.innerHTML=`<p class="back"><a href="#creator">All Creator DNA houses</a></p><p class="kicker">Creator DNA</p><h2>No house at this link</h2><p class="muted">That creator is not on the sample chart.</p>`;document.title='House · TechSesh'}
+  else if(creator){root.innerHTML=housePage(creator);document.title=creator.name+' · Creator DNA · TechSesh'}
+  else{root.innerHTML=feedPage();document.title='Creator DNA · TechSesh'}
+  mountVault(root);
+  if(dnaFocus){const h=root.querySelector('h2');if(h){h.tabIndex=-1;h.focus()}dnaFocus=false}
+}
+function mountVault(root){
+  const frame=root.querySelector('[data-vault]');if(!frame)return;
+  const video=frame.querySelector('video');if(!video)return;
+  const still=frame.querySelector('img');
+  const btn=frame.querySelector('button');
+  const src=video.getAttribute('data-src');
+  frame.dataset.motion=reduce?'reduce':'ok';
+  let want=false, started=false;
+  const setUi=on=>{
+    want=on;
+    btn.setAttribute('aria-pressed',on?'true':'false');
+    btn.textContent=on?'Pause fly-through':'Play fly-through';
+    video.classList.toggle('is-on',started);
+    video.setAttribute('aria-hidden',started?'false':'true');
+    if(still)still.setAttribute('aria-hidden',started?'true':'false');
+  };
+  const play=async()=>{
+    video.muted=true;
+    if(!video.getAttribute('src')&&src)video.src=src;
+    started=true;
+    try{await video.play();setUi(true)}catch(e){setUi(false)}
+  };
+  const pause=()=>{video.pause();setUi(false)};
+  btn.addEventListener('click',()=>{if(want&&!video.paused)pause();else play()});
+  setUi(false);
+  if(reduce)return;
+  const io=new IntersectionObserver(entries=>{entries.forEach(en=>{if(en.isIntersecting)play();else if(!video.paused)pause()})},{threshold:.4});
+  io.observe(frame);
+}
+function ensureDna(){
+  if(!dnaPromise)dnaPromise=api('/creators').then(d=>{dnaData=d;dnaError=''}).catch(err=>{dnaError=err.message||'Could not load Creator DNA'});
+  return dnaPromise;
+}
+function placedCount(slug,seed){return dnaData.categories.reduce((n,cat)=>n+cat.items.filter(item=>isPlaced(slug,item.id,seed)).length,0)}
+$('#dnaRoot').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-place]');if(!btn||!dnaData)return;
+  const slug=btn.dataset.slug,id=btn.dataset.place;
+  const creator=dnaData.creators.find(c=>c.slug===slug);if(!creator)return;
+  const seed=creator.placedItemIds||[];
+  togglePlace(slug,id,seed);
+  const on=isPlaced(slug,id,seed);
+  btn.setAttribute('aria-pressed',on?'true':'false');
+  btn.textContent=on?'Showing in this house':'Show in this house';
+  btn.setAttribute('aria-label',(on?'Remove ':'Show ')+btn.dataset.name+' in this house. Display only, no charge.');
+  const card=btn.closest('.sku');if(card)card.dataset.on=on?'true':'false';
+  const count=$('#placeCount');
+  if(count){const n=placedCount(slug,seed);count.textContent=n+(n===1?' piece showing in this house.':' pieces showing in this house.')}
+  toast(on?'Showing in this house. Display only. Nothing was charged.':'Removed from the house preview. Nothing was charged.');
+});
 
 /* ---------- start ---------- */
 renderStories();renderPosts();renderWallet();renderMarket();renderStats();renderBff();renderFee();renderShelf();renderVault();renderScreens();
