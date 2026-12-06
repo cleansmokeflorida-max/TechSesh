@@ -20,7 +20,6 @@ A live Hackaday headline ticker runs across the top. It pauses on hover.
 
 ```
 public/index.html   the whole front end (one file, no build step)
-public/404.html     page for unknown addresses
 public/favicon.svg  site icon
 public/_headers     security headers for the static site
 public/img/         photos, posters, lobby video and the ticket card art (tickets/)

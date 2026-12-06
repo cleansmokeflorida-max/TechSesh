@@ -5,11 +5,11 @@
   "compatibility_date": "2025-03-07",
   "compatibility_flags": ["nodejs_compat"],
   // The page lives in ./public. Only /api/* runs the Worker first.
-  // Unknown paths serve public/404.html. Rooms are hash links on the lobby (/#feed).
+  // Rooms are hash links on the lobby (/#feed). Unknown paths open that same page.
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "not_found_handling": "404-page",
+    "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
   // Free-trial counters and Dillon's inbox. Create it with:
