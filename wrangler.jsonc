@@ -5,6 +5,7 @@
   "compatibility_date": "2025-03-07",
   "compatibility_flags": ["nodejs_compat"],
   // The page lives in ./public. Only /api/* runs the Worker first.
+  // Rooms are hash links on the lobby (/#feed). Unknown paths open that same page.
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
@@ -27,6 +28,10 @@
   // Secrets (never in this file): ANTHROPIC_API_KEY, ADMIN_TOKEN
   "observability": {
     "enabled": true,
-    "head_sampling_rate": 1
+    "head_sampling_rate": 1,
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
   }
 }
